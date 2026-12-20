@@ -96,9 +96,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .gift-box .pr{font-size:11px;color:#fbbf24}
 .gift-box .empty{font-size:12px;color:#8b90a8}
 .arrow-between{display:flex;align-items:center;font-size:18px;color:#8b90a8}
-.mult-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.mult-btn{background:#2a2f4d;border:none;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
-.mult-btn.active{background:linear-gradient(135deg,#8b7cf6,#5b8def)}
 .btn{display:block;width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:8px;background:#171a30;border:1px solid rgba(255,255,255,.08)}
 .btn.upgrade{background:linear-gradient(135deg,#8b7cf6,#5b8def);font-size:16px;padding:16px}
 .btn.upgrade:disabled{opacity:.5}
@@ -163,13 +160,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
       <div class="lbl">Хочу получить</div>
       <div class="body" id="targetBox"><span class="pic">➕</span><span class="empty">Выбрать цель</span></div>
     </div>
-  </div>
-  <div class="mult-row">
-    <button class="mult-btn" data-m="2" onclick="setMult(2)">×2</button>
-    <button class="mult-btn" data-m="3" onclick="setMult(3)">×3</button>
-    <button class="mult-btn" data-m="4" onclick="setMult(4)">×4</button>
-    <button class="mult-btn" data-m="5" onclick="setMult(5)">×5</button>
-    <button class="mult-btn" data-m="10" onclick="setMult(10)">×10</button>
   </div>
   <button class="btn" onclick="openExtraModal()">➕ Добавить сумму с баланса</button>
   <button class="btn upgrade" id="upgradeBtn" onclick="doUpgrade()">⬆ Улучшить<div class="sub" id="upgradeSub">выберите подарок</div></button>
@@ -280,7 +270,7 @@ const GIFTS=[
   {pic:"💎",name:"Алмаз",price:5000}
 ];
 let stars=parseInt(localStorage.getItem('stars')||'0',10);
-let bet=null,target=null,mult=2,extra=0,arrowAngle=0,spinning=false,user=null;
+let bet=null,target=null,extra=0,arrowAngle=0,spinning=false,user=null;
 let inventory=JSON.parse(localStorage.getItem('inventory')||'[]');
 let stats=JSON.parse(localStorage.getItem('stats')||'{"upgrades":0,"wins":0,"loses":0,"earned":0}');
 
@@ -399,14 +389,10 @@ function showPage(p){
   document.getElementById('tabGame').classList.toggle('on',p==='game');
   document.getElementById('tabProfile').classList.toggle('on',p==='profile');
 }
-function setMult(m){
-  mult=m;extra=0;
-  document.querySelectorAll('.mult-btn').forEach(b=>b.classList.toggle('active',+b.dataset.m===m));
-  updateChance();
-}
+
 function calcChance(){
   if(!bet||!target)return 0;
-  const s=bet.price*mult+extra;
+  const s=bet.price+extra;
   if(s>target.price)return 0;
   return Math.min(95,Math.max(0.1,(s/target.price)*100));
 }
@@ -414,7 +400,7 @@ function updateChance(){
   const c=calcChance(),l=c<10?c.toFixed(1):Math.floor(c);
   document.getElementById('chanceVal').textContent=l;
   document.getElementById('wheel').style.setProperty('--winDeg',(c*3.6)+'deg');
-  const s=bet?bet.price*mult+extra:0;
+  const s=bet?bet.price+extra:0;
   const blocked=bet&&target&&s>target.price;
   const noMoney=bet&&s>stars;
   let t;
@@ -502,7 +488,7 @@ function activatePromo(){
 }
 function doUpgrade(){
   if(spinning||!bet||!target)return;
-  const totalBet=bet.price*mult+extra;
+  const totalBet=bet.price+extra;
   if(totalBet>target.price){toast('Ставка не может быть выше цели!');tg.HapticFeedback.notificationOccurred('error');return;}
   if(stars<totalBet){toast('Мало звёзд!');tg.HapticFeedback.notificationOccurred('error');return;}
   const chance=calcChance();
@@ -531,8 +517,8 @@ function doUpgrade(){
       stats.wins++;stats.earned+=target.price;
       inventory.unshift({pic:target.pic,name:target.name,price:target.price});
       if(inventory.length>20)inventory.length=20;
-      stars+=target.price;extra=0;render();save();
-      toast('🎉 Улучшение! +'+target.price+' ⭐');
+      extra=0;render();save();
+      toast('🎉 Улучшение! Подарок в профиле');
       tg.HapticFeedback.notificationOccurred('success');
     } else {
       playLoseSound();
@@ -552,7 +538,6 @@ function toast(m){
   setTimeout(()=>t.classList.remove('show'),1600);
 }
 
-setMult(2);
 render();
 initProfile();
 updateChance();
