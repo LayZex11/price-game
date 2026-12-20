@@ -7,6 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { touch-action:manipulation; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; overscroll-behavior:none; }
     body { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--tg-theme-bg-color,#0f1420); color:var(--tg-theme-text-color,#fff); min-height:100vh; padding:24px 16px; }
     .header { text-align:center; margin-bottom:22px; }
     .header h1 { font-size:30px; }
@@ -21,18 +22,18 @@
     .btn.gold { background:#d97706; }
     .btn.green { background:#16a34a; }
     .btn.back { background:#374151; margin-bottom:16px; }
+    .btn:disabled { opacity:.5; }
     .hidden { display:none; }
     .balance { font-size:42px; font-weight:800; color:#3b82f6; margin-bottom:4px; }
     .per { color:#9aa3b2; margin-bottom:14px; }
     .stage-name { font-weight:700; font-size:18px; margin-bottom:10px; }
     .hamster-wrap { position:relative; width:210px; height:210px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; }
     .glow { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, var(--glow,#6b7280) 0%, transparent 70%); opacity:.55; filter:blur(6px); }
-    .hamster { position:relative; font-size:120px; line-height:1; cursor:pointer; user-select:none; transition:font-size .4s; }
+    .hamster { position:relative; font-size:120px; line-height:1; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:manipulation; transform:none !important; transition:none !important; }
+    .hamster:active, .hamster:focus { transform:none !important; }
     .acc { position:absolute; top:-6px; right:-2px; font-size:46px; text-shadow:0 2px 8px rgba(0,0,0,.4); }
-    .pop { animation:pop .5s ease; }
-    @keyframes pop { 0%{transform:scale(.6)} 50%{transform:scale(1.25)} 100%{transform:scale(1)} }
     .prog { height:10px; background:#2a3344; border-radius:99px; overflow:hidden; margin:6px 0 4px; }
-    .prog > i { display:block; height:100%; width:0; background:linear-gradient(90deg,#3b82f6,#a855f7); transition:width .3s; }
+    .prog > i { display:block; height:100%; width:0; background:linear-gradient(90deg,#3b82f6,#a855f7); }
     .prog-lbl { font-size:12px; color:#9aa3b2; margin-bottom:14px; }
     .toast { position:fixed; left:50%; top:18%; transform:translateX(-50%) scale(.8); background:#111827; border:1px solid #f59e0b; color:#fbbf24; padding:14px 22px; border-radius:16px; font-weight:700; opacity:0; pointer-events:none; transition:.3s; z-index:9; }
     .toast.show { opacity:1; transform:translateX(-50%) scale(1); }
@@ -40,26 +41,29 @@
     .admin h3 { color:#fbbf24; font-size:14px; margin-bottom:8px; }
     .admin .row { display:flex; gap:8px; }
     .admin .btn { font-size:13px; padding:10px; margin-top:8px; }
-
-    .game-card { background:#2a3344; border-radius:16px; padding:20px; margin-bottom:12px; cursor:pointer; transition:transform .1s; }
-    .game-card:active { transform:scale(.97); }
+    .game-card { background:#2a3344; border-radius:16px; padding:20px; margin-bottom:12px; cursor:pointer; }
     .game-card .icon { font-size:48px; margin-bottom:8px; }
     .game-card h3 { font-size:18px; margin-bottom:4px; }
     .game-card p { color:#9aa3b2; font-size:14px; }
-
     .mines-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:16px 0; }
-    .mine-cell { aspect-ratio:1; background:#2a3344; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px; cursor:pointer; transition:background .2s; user-select:none; }
-    .mine-cell:active { transform:scale(.95); }
+    .mine-cell { aspect-ratio:1; background:#2a3344; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px; cursor:pointer; user-select:none; }
     .mine-cell.opened { background:#1e293b; }
     .mine-cell.mine { background:#dc2626; }
     .mine-cell.safe { background:#16a34a; }
     .mines-info { display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px; color:#9aa3b2; }
     .mines-info b { color:#fff; font-size:16px; }
+    /* === РУЛЕТКА === */
+    .wheel-wrap { position:relative; width:260px; height:260px; margin:10px auto 18px; }
+    .pointer { position:absolute; top:-10px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent; border-top:22px solid #fbbf24; z-index:3; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+    .wheel { position:absolute; inset:0; border-radius:50%; border:6px solid #2a3344; box-shadow:0 0 24px rgba(0,0,0,.5); transform:rotate(0deg); }
+    .wheel.spin { transition:transform 3.2s cubic-bezier(.17,.67,.12,.99); }
+    .seg { position:absolute; top:50%; left:50%; width:50%; height:30px; margin-top:-15px; margin-left:0; transform-origin:0 50%; display:flex; align-items:center; padding-left:34px; font-size:13px; font-weight:700; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); pointer-events:none; }
+    .hub { position:absolute; top:50%; left:50%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; background:#1b2230; border:4px solid #fbbf24; z-index:2; display:flex; align-items:center; justify-content:center; font-size:20px; }
+    .result { min-height:26px; font-size:18px; font-weight:800; margin-bottom:8px; color:#3b82f6; }
   </style>
 </head>
 <body>
 
-  <!-- ЭКРАН 1: ГЛАВНАЯ -->
   <div id="home">
     <div class="header"><h1>🐹 PriceGame</h1><p>Выбери игру и зарабатывай</p></div>
     <div class="card">
@@ -69,25 +73,20 @@
     </div>
   </div>
 
-  <!-- ЭКРАН 2: МЕНЮ ВЫБОРА ИГР -->
   <div id="games-menu" class="hidden">
     <button class="btn back" onclick="goHome()">← На главную</button>
     <div class="header"><h1>🎯 Выбери игру</h1></div>
-    
     <div class="game-card" onclick="startClicker()">
-      <div class="icon">🐹</div>
-      <h3>Тапалка</h3>
-      <p>Тапай хомяка и прокачивай</p>
+      <div class="icon">🐹</div><h3>Тапалка</h3><p>Тапай хомяка и прокачивай</p>
     </div>
-
     <div class="game-card" onclick="startMines()">
-      <div class="icon">💣</div>
-      <h3>Мины</h3>
-      <p>Найди безопасные клетки</p>
+      <div class="icon">💣</div><h3>Мины</h3><p>Найди безопасные клетки</p>
+    </div>
+    <div class="game-card" onclick="startRoulette()">
+      <div class="icon">🎡</div><h3>Рулетка</h3><p>Крути колесо и лови удачу</p>
     </div>
   </div>
 
-  <!-- ЭКРАН 3: КЛИКЕР (ХОМЯК) -->
   <div id="clicker" class="hidden">
     <button class="btn back" onclick="showGames()">← К играм</button>
     <div class="card">
@@ -102,7 +101,6 @@
       <div class="prog"><i id="progBar"></i></div>
       <div class="prog-lbl" id="progLbl"></div>
       <button class="btn gold" onclick="buyUpgrade()">⚡ Улучшить (<span id="upCost">50</span>)</button>
-
       <div class="admin hidden" id="adminBox">
         <h3>🛠 Админ-панель (ID: <span id="myId"></span>)</h3>
         <div class="row">
@@ -114,7 +112,6 @@
     </div>
   </div>
 
-  <!-- ЭКРАН 4: МИНЫ -->
   <div id="mines" class="hidden">
     <button class="btn back" onclick="showGames()">← К играм</button>
     <div class="card">
@@ -125,6 +122,22 @@
       </div>
       <div class="mines-grid" id="minesGrid"></div>
       <button class="btn green" onclick="initMines()">🔄 Новая игра</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 5: РУЛЕТКА -->
+  <div id="roulette" class="hidden">
+    <button class="btn back" onclick="showGames()">← К играм</button>
+    <div class="card">
+      <div class="balance"><span id="rollCoins">0</span> 🪙</div>
+      <div class="sub">Крутка стоит <b id="rollCost">100</b> 🪙</div>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel"></div>
+        <div class="hub">🎡</div>
+      </div>
+      <div class="result" id="rollResult"></div>
+      <button class="btn gold" id="spinBtn" onclick="spin()">🎰 Крутить (100)</button>
     </div>
   </div>
 
@@ -158,17 +171,12 @@
       power = 1 + level;
     }
 
-    function hideAll() {
-      ['home','games-menu','clicker','mines'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-    }
-    function show(id) { hideAll(); document.getElementById(id).classList.remove('hidden'); }
-    function showGames() { show('games-menu'); }
-    function goHome() { show('home'); }
+    function hideAll(){ ['home','games-menu','clicker','mines','roulette'].forEach(id=>document.getElementById(id).classList.add('hidden')); }
+    function show(id){ hideAll(); document.getElementById(id).classList.remove('hidden'); }
+    function showGames(){ show('games-menu'); }
+    function goHome(){ show('home'); }
+    function startClicker(){ show('clicker'); renderClicker(); }
 
-    function startClicker() { show('clicker'); renderClicker(); }
-    
     function save(){ localStorage.setItem('coins',coins); localStorage.setItem('level',level); localStorage.setItem('upCost',upCost); }
     function stageOf(lv){ let s=STAGES[0]; for(const x of STAGES){ if(lv>=x.at) s=x; } return s; }
     function nextAt(lv){ for(const x of STAGES){ if(x.at>lv) return x.at; } return null; }
@@ -192,7 +200,7 @@
       if(coins<upCost){ tg.HapticFeedback.notificationOccurred('error'); return; }
       const b=stageOf(level); coins-=upCost; level+=1; power=1+level; upCost=Math.round(upCost*1.6);
       const a=stageOf(level); renderClicker(); save();
-      if(a!==b){ const h=document.getElementById('hamster'); h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); toast('🎉 Эволюция! '+a.name); tg.HapticFeedback.notificationOccurred('success'); }
+      if(a!==b){ toast('🎉 Эволюция! '+a.name); tg.HapticFeedback.notificationOccurred('success'); }
       else tg.HapticFeedback.notificationOccurred('light');
     }
 
@@ -204,73 +212,99 @@
     document.getElementById('myId').textContent = myId;
     if (myId && ADMIN_IDS.includes(myId)) document.getElementById('adminBox').classList.remove('hidden');
 
-    let minesBoard = [];
-    let minesOpened = 0;
-    let minesTotal = 5;
-    let minesGameOver = false;
-
-    function startMines() { show('mines'); initMines(); }
-
-    function initMines() {
-      minesOpened = 0;
-      minesGameOver = false;
-      document.getElementById('minesCoins').textContent = coins;
-      document.getElementById('minesCount').textContent = minesTotal;
-      document.getElementById('openedCount').textContent = 0;
-      
-      const grid = document.getElementById('minesGrid');
-      grid.innerHTML = '';
-      minesBoard = Array(25).fill(false);
-      
-      let placed = 0;
-      while(placed < minesTotal) {
-        const pos = Math.floor(Math.random() * 25);
-        if(!minesBoard[pos]) { minesBoard[pos] = true; placed++; }
-      }
-      
-      for(let i=0; i<25; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'mine-cell';
-        cell.onclick = () => openCell(i, cell);
-        grid.appendChild(cell);
+    /* ===== МИНЫ ===== */
+    let minesBoard=[], minesOpened=0, minesTotal=5, minesGameOver=false;
+    function startMines(){ show('mines'); initMines(); }
+    function initMines(){
+      minesOpened=0; minesGameOver=false;
+      document.getElementById('minesCoins').textContent=coins;
+      document.getElementById('minesCount').textContent=minesTotal;
+      document.getElementById('openedCount').textContent=0;
+      const grid=document.getElementById('minesGrid'); grid.innerHTML=''; minesBoard=Array(25).fill(false);
+      let placed=0; while(placed<minesTotal){ const p=Math.floor(Math.random()*25); if(!minesBoard[p]){ minesBoard[p]=true; placed++; } }
+      for(let i=0;i<25;i++){ const c=document.createElement('div'); c.className='mine-cell'; c.onclick=()=>openCell(i,c); grid.appendChild(c); }
+    }
+    function openCell(i,cell){
+      if(minesGameOver||cell.classList.contains('opened'))return;
+      cell.classList.add('opened');
+      if(minesBoard[i]){
+        cell.classList.add('mine'); cell.textContent='💣'; minesGameOver=true;
+        toast('💥 Бум! Ты проиграл'); tg.HapticFeedback.notificationOccurred('error');
+        document.querySelectorAll('.mine-cell').forEach((c,k)=>{ if(minesBoard[k]&&!c.classList.contains('mine')){ c.classList.add('mine'); c.textContent='💣'; } });
+      } else {
+        cell.classList.add('safe'); cell.textContent='✅'; minesOpened++;
+        document.getElementById('openedCount').textContent=minesOpened; tg.HapticFeedback.impactOccurred('light');
+        if(minesOpened===25-minesTotal){ const r=minesOpened*10; coins+=r; save(); document.getElementById('minesCoins').textContent=coins; toast('🎉 Победа! +'+r+' 🪙'); tg.HapticFeedback.notificationOccurred('success'); minesGameOver=true; }
       }
     }
 
-    function openCell(index, cell) {
-      if(minesGameOver || cell.classList.contains('opened')) return;
-      
-      cell.classList.add('opened');
-      
-      if(minesBoard[index]) {
-        cell.classList.add('mine');
-        cell.textContent = '💣';
-        minesGameOver = true;
-        toast('💥 Бум! Ты проиграл');
-        tg.HapticFeedback.notificationOccurred('error');
-        
-        document.querySelectorAll('.mine-cell').forEach((c, i) => {
-          if(minesBoard[i] && !c.classList.contains('mine')) {
-            c.classList.add('mine');
-            c.textContent = '💣';
-          }
-        });
-      } else {
-        cell.classList.add('safe');
-        cell.textContent = '✅';
-        minesOpened++;
-        document.getElementById('openedCount').textContent = minesOpened;
-        tg.HapticFeedback.impactOccurred('light');
-        
-        if(minesOpened === 25 - minesTotal) {
-          const reward = minesOpened * 10;
-          coins += reward;
-          save();
-          document.getElementById('minesCoins').textContent = coins;
-          toast(`🎉 Победа! +${reward} 🪙`);
-          tg.HapticFeedback.notificationOccurred('success');
-          minesGameOver = true;
-        }
+    /* ===== РУЛЕТКА ===== */
+    const PRIZES = [
+      { label:"+25",   color:"#3b82f6", val:25   },
+      { label:"+50",   color:"#22c55e", val:50   },
+      { label:"+100",  color:"#06b6d4", val:100  },
+      { label:"💨 0",  color:"#64748b", val:0    },
+      { label:"+200",  color:"#a855f7", val:200  },
+      { label:"-50",   color:"#ef4444", val:-50  },
+      { label:"+500",  color:"#f59e0b", val:500  },
+      { label:"🎁 1000",color:"#ec4899", val:1000 },
+    ];
+    const ROLL_COST = 100;
+    let wheelAngle = 0, spinning = false;
+
+    function buildWheel(){
+      const wheel = document.getElementById('wheel');
+      wheel.innerHTML = '';
+      const n = PRIZES.length, step = 360/n;
+      // цветные сектора
+      let grad = 'conic-gradient(from 0deg';
+      for(let i=0;i<n;i++){ grad += `, ${PRIZES[i].color} ${i*step}deg ${(i+1)*step}deg`; }
+      grad += ')';
+      wheel.style.background = grad;
+      // подписи секторов
+      for(let i=0;i<n;i++){
+        const s = document.createElement('div');
+        s.className = 'seg';
+        s.style.transform = `rotate(${i*step + step/2}deg)`;
+        s.textContent = PRIZES[i].label;
+        wheel.appendChild(s);
       }
+    }
+
+    function startRoulette(){ show('roulette'); buildWheel(); document.getElementById('rollCoins').textContent=coins; document.getElementById('rollCost').textContent=ROLL_COST; document.getElementById('rollResult').textContent=''; }
+
+    function spin(){
+      if(spinning) return;
+      if(coins < ROLL_COST){ toast('Мало монет! 🪙'); tg.HapticFeedback.notificationOccurred('error'); return; }
+      spinning = true;
+      coins -= ROLL_COST; save();
+      document.getElementById('rollCoins').textContent = coins;
+      document.getElementById('rollResult').textContent = '';
+      document.getElementById('spinBtn').disabled = true;
+      tg.HapticFeedback.impactOccurred('medium');
+
+      const n = PRIZES.length, step = 360/n;
+      const win = Math.floor(Math.random()*n);
+      // чтобы центр сектора win оказался под стрелкой сверху (0deg)
+      const target = 360*5 + (360 - (win*step + step/2));
+      wheelAngle += target;
+      const wheel = document.getElementById('wheel');
+      wheel.classList.add('spin');
+      wheel.style.transform = `rotate(${wheelAngle}deg)`;
+
+      const done = () => {
+        wheel.removeEventListener('transitionend', done);
+        spinning = false;
+        document.getElementById('spinBtn').disabled = false;
+        const p = PRIZES[win];
+        coins += p.val; save();
+        document.getElementById('rollCoins').textContent = coins;
+        const r = document.getElementById('rollResult');
+        if(p.val > 0){ r.textContent = `🎉 Выигрыш: +${p.val} 🪙`; r.style.color = '#22c55e'; tg.HapticFeedback.notificationOccurred('success'); }
+        else if(p.val < 0){ r.textContent = `😢 Проигрыш: ${p.val} 🪙`; r.style.color = '#ef4444'; tg.HapticFeedback.notificationOccurred('error'); }
+        else { r.textContent = `😐 Пусто`; r.style.color = '#9aa3b2'; tg.HapticFeedback.impactOccurred('light'); }
+      };
+      wheel.addEventListener('transitionend', done);
     }
 
     function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
