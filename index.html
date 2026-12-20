@@ -190,7 +190,7 @@ const GIFTS=[
 ];
 
 let stars=parseInt(localStorage.getItem('stars')||0);
-let bet=null, target=null, mult=2, extra=0; // по умолчанию ×2
+let bet=null, target=null, mult=2, extra=0;
 let arrowAngle=0, spinning=false;
 
 function save(){localStorage.setItem('stars',stars);}
@@ -299,13 +299,16 @@ function doUpgrade(){
   
   let targetAngle;
   if(win){
-    targetAngle=Math.random()*winDeg*0.9+winDeg*0.05;
+    // Зелёный сектор: от 0° до winDeg (по часовой от верха)
+    targetAngle=Math.random()*winDeg*0.8+winDeg*0.1;
   } else {
-    targetAngle=winDeg+(Math.random()*(360-winDeg)*0.9)+(360-winDeg)*0.05;
+    // Красный сектор: от winDeg до 360°
+    targetAngle=winDeg+Math.random()*(360-winDeg)*0.8+(360-winDeg)*0.1;
   }
   
-  let rotation=180-targetAngle;
-  arrowAngle+=360*4+rotation;
+  // Стрелка изначально смотрит вниз (180°)
+  // Чтобы указать на угол targetAngle, нужно повернуть на (targetAngle - 180)
+  arrowAngle+=360*5+(targetAngle-180);
   
   aw.style.transform=`rotate(${arrowAngle}deg)`;
   
@@ -329,7 +332,6 @@ function doUpgrade(){
 
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);}
 
-// Инициализация: выбираем ×2 по умолчанию
 setMult(2);
 render();
 updateChance();
