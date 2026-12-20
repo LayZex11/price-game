@@ -28,11 +28,9 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .topup{margin-left:auto;background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;border:none;border-radius:99px;padding:9px 14px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;}
 .topup:active{transform:scale(.96);}
 
-/* ===== СТРАНИЦЫ ===== */
 .page{display:none;}
 .page.active{display:block;}
 
-/* ===== ПРОФИЛЬ КАРТОЧКА ===== */
 .prof-card{background:linear-gradient(160deg,#22264a,#151832);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden;}
 .prof-card::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 0%,rgba(139,124,246,.15),transparent 60%);pointer-events:none;}
 .prof-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
@@ -57,13 +55,11 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .rank-ico{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e5e7eb,#9ca3af);box-shadow:inset 0 -2px 4px rgba(0,0,0,.3);}
 .rank-txt{font-size:14px;font-weight:700;}
 .rank-txt .arrow{color:#8b90a8;font-weight:400;margin:0 4px;}
-.rank-txt .to{color:#fff;}
 .rank-need{margin-left:auto;font-size:13px;color:#8b90a8;font-weight:600;}
 .rank-need b{color:#fff;}
 .rank-bar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;}
 .rank-bar .fill{height:100%;width:12%;background:linear-gradient(90deg,#8b7cf6,#5b8def);border-radius:99px;}
 
-/* ===== БЛОКИ ===== */
 .block{background:linear-gradient(160deg,#22264a,#151832);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px;margin-bottom:14px;}
 .block-title{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
 .block-title .big{font-size:30px;}
@@ -97,13 +93,11 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .inv-card .pr{font-size:16px;font-weight:900;color:#fbbf24;}
 .inv-empty{text-align:center;color:#8b90a8;font-size:13px;padding:20px 0;}
 
-/* ===== СТАТИСТИКА ===== */
 .stat-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;}
 .stat-row:last-child{border-bottom:none;}
 .stat-row .k{color:#8b90a8;}
 .stat-row .v{font-weight:700;}
 
-/* ===== КОЛЕСО (СТРАНИЦА ИГРЫ) ===== */
 .wheel-wrap{position:relative;width:260px;height:260px;margin:14px auto 12px;}
 .wheel{width:100%;height:100%;border-radius:50%;position:relative;
   background:conic-gradient(from 0deg,#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);
@@ -169,6 +163,14 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .extra-preview{background:#16a34a;color:#fff;padding:10px;border-radius:10px;text-align:center;font-weight:700;margin-bottom:10px;font-size:15px;}
 .toast{position:fixed;left:50%;top:100px;transform:translateX(-50%) scale(.8);background:#171a30;border:1px solid #f5c542;color:#fbbf24;padding:12px 20px;border-radius:16px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:30;}
 .toast.show{opacity:1;transform:translateX(-50%) scale(1);}
+
+/* ползунок ставки */
+.range-wrap{padding:10px 4px 6px;}
+.range-wrap input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:99px;background:#2a2f4d;outline:none;}
+.range-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8b7cf6,#5b8def);border:2px solid #fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+.range-wrap input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8b7cf6,#5b8def);border:2px solid #fff;cursor:pointer;}
+.range-val{display:flex;justify-content:space-between;font-size:12px;color:#8b90a8;margin-top:6px;}
+.range-val b{color:#fbbf24;font-size:14px;}
 </style>
 </head>
 <body>
@@ -184,7 +186,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
   <button class="topup" onclick="openStarsModal()">Пополнить</button>
 </div>
 
-<!-- ===== СТРАНИЦА ИГРЫ ===== -->
+<!-- СТРАНИЦА ИГРЫ -->
 <div class="page active" id="pageGame">
   <div class="wheel-wrap">
     <div class="wheel" id="wheel">
@@ -224,7 +226,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
   <button class="btn upgrade" id="upgradeBtn" onclick="doUpgrade()">⬆ Улучшить<div class="sub" id="upgradeSub">выберите подарок</div></button>
 </div>
 
-<!-- ===== СТРАНИЦА ПРОФИЛЯ ===== -->
+<!-- СТРАНИЦА ПРОФИЛЯ -->
 <div class="page" id="pageProfile">
   <div class="prof-card">
     <div class="prof-top">
@@ -234,17 +236,14 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
         <div class="prof-sub" id="profSub">профиль</div>
       </div>
     </div>
-
     <div class="prof-bal">
       <div class="lbl">Баланс</div>
       <div class="val"><span class="star">⭐</span><span id="profBalance">0</span></div>
     </div>
-
     <div class="prof-actions">
       <button class="fill" onclick="openStarsModal()">Пополнить</button>
       <button class="outline" onclick="openWithdrawModal()">Вывести</button>
     </div>
-
     <div class="prof-rank">
       <div class="rank-row">
         <div class="rank-ico"></div>
@@ -256,10 +255,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
   </div>
 
   <div class="block">
-    <div class="block-title">
-      <span class="big">🎁</span>
-      <span class="txt">Промокод</span>
-    </div>
+    <div class="block-title"><span class="big">🎁</span><span class="txt">Промокод</span></div>
     <div class="promo-row">
       <input type="text" id="promoInput" placeholder="Ваш код">
       <button onclick="activatePromo()">Активировать</button>
@@ -308,7 +304,25 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
   <div class="tab" onclick="toast('Скоро!')">Задания</div>
 </div>
 
-<!-- ===== МОДАЛКИ ===== -->
+<!-- МОДАЛКА ВЫБОРА ПОДАРКА С ПОЛЗУНКОМ -->
+<div id="giftModal" class="ov">
+  <div class="mod">
+    <button class="x" onclick="closeGiftModal()">✕</button>
+    <h3 id="giftModalTitle">Выберите подарок</h3>
+
+    <div id="betSliderBlock" style="display:none;">
+      <div class="info">Ставка звёздами (1 – 15 000)</div>
+      <div class="range-wrap">
+        <input type="range" id="betRange" min="1" max="15000" value="50" step="1" oninput="onBetRange()">
+        <div class="range-val"><span>1</span><span>⭐ <b id="betRangeVal">50</b></span><span>15 000</span></div>
+      </div>
+      <button class="btn" style="background:linear-gradient(135deg,#8b7cf6,#5b8def);margin-bottom:14px;" onclick="applyBetSlider()">Поставить <span id="applyBetVal">50</span> ⭐</button>
+    </div>
+
+    <div class="glist" id="giftList"></div>
+  </div>
+</div>
+
 <div id="starsModal" class="ov">
   <div class="mod">
     <button class="x" onclick="closeStarsModal()">✕</button>
@@ -328,14 +342,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
     <input type="number" id="withdrawInput" placeholder="Сколько ⭐ вывести" min="1">
     <button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200;" onclick="doWithdraw()">Вывести</button>
     <button class="btn" onclick="closeWithdrawModal()">Отмена</button>
-  </div>
-</div>
-
-<div id="giftModal" class="ov">
-  <div class="mod">
-    <button class="x" onclick="closeGiftModal()">✕</button>
-    <h3 id="giftModalTitle">Выберите подарок</h3>
-    <div class="glist" id="giftList"></div>
   </div>
 </div>
 
@@ -381,9 +387,8 @@ let bet=null, target=null, mult=2, extra=0;
 let arrowAngle=0, spinning=false;
 let user=null;
 
-// инвентарь: массив {pic,name,price}
+// bet может быть {pic,name,price,isStar:true}
 let inventory=JSON.parse(localStorage.getItem('inventory')||'[]');
-// статистика
 let stats=JSON.parse(localStorage.getItem('stats')||'{"upgrades":0,"wins":0,"loses":0,"earned":0}');
 
 function save(){
@@ -397,6 +402,7 @@ function render(){
   if(b)b.textContent=stars;
   renderInventory();
   renderStats();
+  updateRank();
 }
 
 // ===== ПРОФИЛЬ =====
@@ -432,31 +438,4 @@ function initProfile(){
   }
   updateRank();
 }
-function openProfileModal(){document.getElementById('profileModal').classList.add('active');}
-function closeProfileModal(){document.getElementById('profileModal').classList.remove('active');}
-function saveGuestName(){
-  const v=document.getElementById('guestNameInput').value.trim();
-  if(!v){toast('Введите имя!');return;}
-  localStorage.setItem('guestName',v);
-  initProfile();
-  toast('Имя сохранено');
-  closeProfileModal();
-}
-
-// ===== РАНГ =====
-function updateRank(){
-  // условно: до Iron нужно 74585
-  const need=74585;
-  const progress=Math.min(100,(stats.earned/need)*100);
-  document.getElementById('rankNeed').textContent=Math.max(0,need-stats.earned).toLocaleString('ru-RU');
-  document.getElementById('rankFill').style.width=progress+'%';
-}
-
-// ===== ИНВЕНТАРЬ =====
-function renderInventory(){
-  const grid=document.getElementById('invGrid');
-  const summary=document.getElementById('invSummary');
-  if(!grid)return;
-  const total=inventory.reduce((s,g)=>s+g.price,0);
-  summary.innerHTML=`${inventory.length} ${plural(inventory.length,'подарок','подарка','подарков')} · <b>${total} ⭐</b>`;
-  grid.innerHTML='';
+function openProfileModal(){document.getElementById('profileModal').class
