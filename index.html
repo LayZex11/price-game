@@ -10,54 +10,70 @@
 html,body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}
 body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0c0e1d;color:#fff;min-height:100vh;padding:118px 14px 104px;position:relative;}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,#1b2150 0%,#0c0e1d 55%);z-index:-1;}
+
+/* ШАПКА */
 .hdr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px;background:linear-gradient(180deg,#0c0e1d 70%,rgba(12,14,29,0));z-index:5;}
 .logo{font-weight:900;font-size:20px;color:#fff;}
 .logo .up{color:#f5c542;}
 .logo .arr{font-size:10px;color:#f59e0b;margin-left:2px;}
 .hbal{display:flex;align-items:center;gap:5px;font-weight:700;font-size:15px;margin-left:4px;}
 .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;}
+.spill{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:7px 11px;font-weight:700;font-size:14px;cursor:pointer;}
+.spill .st{color:#fbbf24;}
+.spill .ch{color:#8b90a8;font-size:10px;}
 .topup{margin-left:auto;background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;border:none;border-radius:99px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;}
 .topup:active{transform:scale(.96);}
-.live-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;}
-.live-tag{font-size:11px;font-weight:700;color:#a855f7;display:flex;align-items:center;gap:4px;flex-shrink:0;}
-.live-tag .ldot{width:7px;height:7px;border-radius:50%;background:#a855f7;animation:pulse 1.5s infinite;}
-@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
-.live-card{flex-shrink:0;background:linear-gradient(135deg,#2a2150,#1a2350);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:8px;}
-.live-card .av{font-size:22px;}
-.live-card .val{font-size:14px;font-weight:700;color:#fbbf24;}
-.live-card .mult{font-size:11px;color:#8b90a8;}
-.icons-row{display:flex;justify-content:space-between;margin-bottom:10px;}
-.ico{font-size:22px;cursor:pointer;opacity:.7;}
-.wheel-wrap{position:relative;width:280px;height:280px;margin:0 auto 14px;}
-.wheel{width:100%;height:100%;border-radius:50%;position:relative;transition:transform 4s cubic-bezier(.17,.67,.12,.99);background:repeating-conic-gradient(#3a3f63 0 1.5deg,transparent 1.5deg 9deg);}
-.wheel::after{content:"";position:absolute;inset:8px;border-radius:50%;background:conic-gradient(from 0deg,var(--win,#16a34a) 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);box-shadow:inset 0 0 30px rgba(0,0,0,.6);}
-.wheel-inner{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,#1a1d35 0%,#0f1225 100%);border:2px solid #2a2f4d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;}
-.wheel-inner .plus{font-size:30px;color:#8b90a8;margin-bottom:6px;}
-.wheel-inner .txt{font-size:14px;color:#8b90a8;font-weight:600;}
-.arrow{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:22px solid #f5c542;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));z-index:3;}
+
+/* КОЛЕСО */
+.wheel-wrap{position:relative;width:280px;height:280px;margin:20px auto 14px;}
+.wheel{width:100%;height:100%;border-radius:50%;position:relative;
+  background:conic-gradient(from 0deg,#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);
+  border:4px solid #2a2f4d;
+  box-shadow:0 0 40px rgba(91,141,239,.2),inset 0 0 30px rgba(0,0,0,.5);
+}
+.wheel::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:repeating-conic-gradient(#2a2f4d 0 1deg,transparent 1deg 8deg);
+  mask:radial-gradient(circle,transparent 88%,#000 88%);
+  -webkit-mask:radial-gradient(circle,transparent 88%,#000 88%);
+}
+.wheel-inner{position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle,#1a1d35 0%,#0f1225 100%);border:2px solid #2a2f4d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;}
+.wheel-inner .plus{font-size:28px;color:#8b90a8;margin-bottom:4px;}
+.wheel-inner .txt{font-size:13px;color:#8b90a8;font-weight:600;text-align:center;transform-origin:center;}
+.arrow-wrap{position:absolute;top:50%;left:50%;width:0;height:0;z-index:3;transition:transform 3s cubic-bezier(.17,.67,.12,.99);}
+.arrow{position:absolute;top:-130px;left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:22px solid #f5c542;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}
 .chance{text-align:center;font-size:15px;color:#8b90a8;margin-bottom:14px;}
 .chance b{color:#fff;font-size:22px;}
+
+/* ПОДАРКИ */
 .gifts-row{display:flex;gap:8px;margin-bottom:12px;align-items:stretch;}
 .gift-box{flex:1;background:#171a30;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;cursor:pointer;}
 .gift-box .lbl{font-size:11px;color:#8b90a8;margin-bottom:8px;}
 .gift-box .body{display:flex;align-items:center;gap:8px;}
-.gift-box .pic{font-size:28px;}
+.gift-box .pic{font-size:26px;}
 .gift-box .nm{font-size:13px;font-weight:700;}
 .gift-box .pr{font-size:11px;color:#fbbf24;}
 .gift-box .empty{font-size:12px;color:#8b90a8;}
 .arrow-between{display:flex;align-items:center;font-size:18px;color:#8b90a8;}
+
+/* МНОЖИТЕЛИ */
 .mult-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
 .mult-btn{background:#2a2f4d;border:none;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;}
 .mult-btn:active{transform:scale(.95);}
 .mult-btn.active{background:linear-gradient(135deg,#8b7cf6,#5b8def);}
+
+/* КНОПКИ */
 .btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:10px;background:#171a30;border:1px solid rgba(255,255,255,.08);}
 .btn:active{transform:scale(.97);}
 .btn.upgrade{background:linear-gradient(135deg,#8b7cf6,#5b8def);font-size:17px;padding:18px;}
 .btn.upgrade:disabled{opacity:.5;}
 .btn .sub{font-size:12px;color:rgba(255,255,255,.7);font-weight:400;}
+
+/* НИЖНИЙ БАР */
 .bottom{position:fixed;bottom:8px;left:10px;right:10px;display:flex;gap:4px;background:#171a30;border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:6px;z-index:5;}
 .tab{flex:1;text-align:center;padding:11px 0;border-radius:99px;font-weight:700;font-size:14px;color:#8b90a8;cursor:pointer;}
 .tab.on{background:#3a3f63;color:#fff;}
+
+/* МОДАЛКИ */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;display:none;align-items:center;justify-content:center;padding:20px;}
 .ov.active{display:flex;}
 .mod{background:#171a30;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:24px;width:100%;max-width:340px;position:relative;max-height:80vh;overflow-y:auto;}
@@ -82,25 +98,21 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 
 <div class="hdr">
   <div class="logo">Flesh<span class="up">UP</span><span class="arr">↗</span></div>
-  <div class="hbal"><span class="dot"></span><span id="hdrStars">0</span> ⭐</div>
+  <div class="hbal"><span class="dot"></span><span id="hdrStars">0</span></div>
+  <div class="spill" onclick="openStarsModal()"><span class="st">⭐</span><span id="hdrStars2">0</span><span class="ch">▾</span></div>
   <button class="topup" onclick="openStarsModal()">Пополнить</button>
 </div>
 
-<div class="live-row">
-  <div class="live-tag"><span class="ldot"></span>LIVE</div>
-  <div class="live-card"><span class="av">🧸</span><div><div class="val">551 ⭐</div><div class="mult">×2</div></div></div>
-  <div class="live-card"><span class="av">🎁</span><div><div class="val">960 ⭐</div><div class="mult">×3</div></div></div>
-  <div class="live-card"><span class="av">🌹</span><div><div class="val">2150 ⭐</div><div class="mult">×5</div></div></div>
-</div>
-
-<div class="icons-row">
-  <div class="icons-left"><span class="ico">⚡</span><span class="ico">⚔️</span></div>
-  <div class="icons-right"><span class="ico">ℹ️</span><span class="ico">🛡️</span></div>
-</div>
-
 <div class="wheel-wrap">
-  <div class="wheel" id="wheel"><div class="wheel-inner"><div class="plus">+</div><div class="txt" id="wheelTxt">Выберите цель</div></div></div>
-  <div class="arrow"></div>
+  <div class="wheel" id="wheel">
+    <div class="wheel-inner">
+      <div class="plus">+</div>
+      <div class="txt" id="wheelTxt">Выберите цель</div>
+    </div>
+  </div>
+  <div class="arrow-wrap" id="arrowWrap">
+    <div class="arrow"></div>
+  </div>
 </div>
 
 <div class="chance">Шанс улучшения <b id="chanceVal">0</b> %</div>
@@ -185,10 +197,13 @@ const GIFTS=[
 
 let stars=parseInt(localStorage.getItem('stars')||0);
 let bet=null, target=null, mult=0, extra=0;
-let wheelAngle=0, spinning=false;
+let arrowAngle=0, spinning=false;
 
 function save(){localStorage.setItem('stars',stars);}
-function render(){document.getElementById('hdrStars').textContent=stars;}
+function render(){
+  document.getElementById('hdrStars').textContent=stars;
+  document.getElementById('hdrStars2').textContent=stars;
+}
 
 function setMult(m){
   mult=m;
@@ -244,24 +259,36 @@ function doUpgrade(){
   const win=Math.floor(Math.random()*100)<chance;
   stars-=totalBet;render();save();
   spinning=true;
-  const w=document.getElementById('wheel');
+  
+  const aw=document.getElementById('arrowWrap');
   const winDeg=chance*3.6;
-  // сектор выигрыша расположен внизу (вокруг 180deg). Точка под стрелкой = (180 - R) mod 360
+  
+  // Зелёный сектор: от 0 до winDeg (сверху, по часовой)
+  // Стрелка указывает вниз (180°)
+  // Для победы: стрелка должна остановиться в зелёном секторе (0..winDeg)
+  // Для проигрыша: в красном (winDeg..360)
+  
   let targetAngle;
-  if(win){ targetAngle = 180 - (Math.random()*winDeg) ; } // внутри выигрышного сектора
-  else { targetAngle = 180 + winDeg/2 + Math.random()*(360-winDeg) ; }
-  targetAngle=((targetAngle%360)+360)%360;
-  let R=(180-targetAngle)%360; if(R<0)R+=360;
-  wheelAngle+=360*5+R;
-  w.style.transform=`rotate(${wheelAngle}deg)`;
+  if(win){ 
+    // Попасть в зелёный сектор (0..winDeg), но стрелка смотрит вниз (180°)
+    // Нужно повернуть стрелку так, чтобы она указала на зелёный
+    targetAngle = 180 - (winDeg/2) - Math.random()*winDeg*0.8;
+  } else { 
+    // Попасть в красный сектор
+    targetAngle = 180 + winDeg/2 + Math.random()*(360-winDeg)*0.8;
+  }
+  
+  arrowAngle+=360*3+targetAngle;
+  aw.style.transform=`rotate(${arrowAngle}deg)`;
+  
   const done=()=>{
-    w.removeEventListener('transitionend',done);
+    aw.removeEventListener('transitionend',done);
     spinning=false;
     if(win){ stars+=target.price; render(); save(); toast('🎉 Улучшение! +'+target.price+' ⭐'); tg.HapticFeedback.notificationOccurred('success'); }
     else { toast('💥 Не повезло'); tg.HapticFeedback.notificationOccurred('error'); }
     updateChance();
   };
-  w.addEventListener('transitionend',done);
+  aw.addEventListener('transitionend',done);
   tg.HapticFeedback.impactOccurred('medium');
 }
 
