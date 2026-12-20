@@ -9,9 +9,11 @@
     * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     html, body { touch-action:manipulation; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; overscroll-behavior:none; }
     body { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--tg-theme-bg-color,#0f1420); color:var(--tg-theme-text-color,#fff); min-height:100vh; padding:24px 16px; }
-    .header { text-align:center; margin-bottom:22px; }
+    .header { text-align:center; margin-bottom:22px; position:relative; }
     .header h1 { font-size:30px; }
     .header p { color:#9aa3b2; margin-top:6px; }
+    .stars-btn { position:absolute; top:0; right:0; background:#fbbf24; color:#000; border:none; border-radius:50%; width:44px; height:44px; font-size:20px; font-weight:700; cursor:pointer; box-shadow:0 4px 12px rgba(251,191,36,.4); }
+    .stars-btn:active { transform:scale(.95); }
     .card { background:var(--tg-theme-secondary-bg-color,#1b2230); border-radius:22px; padding:26px 20px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.35); }
     .big { font-size:64px; }
     .card h2 { margin:10px 0 4px; }
@@ -22,9 +24,14 @@
     .btn.gold { background:#d97706; }
     .btn.green { background:#16a34a; }
     .btn.back { background:#374151; margin-bottom:16px; }
-    .btn:disabled { opacity:.5; }
+    .btn.stars { background:#fbbf24; color:#000; }
     .hidden { display:none; }
-    .balance { font-size:42px; font-weight:800; color:#3b82f6; margin-bottom:4px; }
+    .balance-row { display:flex; justify-content:space-around; margin-bottom:14px; gap:12px; }
+    .balance-item { flex:1; background:#2a3344; border-radius:12px; padding:12px; }
+    .balance-item .label { font-size:12px; color:#9aa3b2; margin-bottom:4px; }
+    .balance-item .value { font-size:28px; font-weight:800; }
+    .balance-item .value.coins { color:#3b82f6; }
+    .balance-item .value.stars { color:#fbbf24; }
     .per { color:#9aa3b2; margin-bottom:14px; }
     .stage-name { font-weight:700; font-size:18px; margin-bottom:10px; }
     .hamster-wrap { position:relative; width:210px; height:210px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; }
@@ -45,21 +52,15 @@
     .game-card .icon { font-size:48px; margin-bottom:8px; }
     .game-card h3 { font-size:18px; margin-bottom:4px; }
     .game-card p { color:#9aa3b2; font-size:14px; }
-    .mines-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:16px 0; }
-    .mine-cell { aspect-ratio:1; background:#2a3344; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px; cursor:pointer; user-select:none; }
-    .mine-cell.opened { background:#1e293b; }
-    .mine-cell.mine { background:#dc2626; }
-    .mine-cell.safe { background:#16a34a; }
-    .mines-info { display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px; color:#9aa3b2; }
-    .mines-info b { color:#fff; font-size:16px; }
-    /* === РУЛЕТКА === */
-    .wheel-wrap { position:relative; width:260px; height:260px; margin:10px auto 18px; }
-    .pointer { position:absolute; top:-10px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent; border-top:22px solid #fbbf24; z-index:3; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
-    .wheel { position:absolute; inset:0; border-radius:50%; border:6px solid #2a3344; box-shadow:0 0 24px rgba(0,0,0,.5); transform:rotate(0deg); }
-    .wheel.spin { transition:transform 3.2s cubic-bezier(.17,.67,.12,.99); }
-    .seg { position:absolute; top:50%; left:50%; width:50%; height:30px; margin-top:-15px; margin-left:0; transform-origin:0 50%; display:flex; align-items:center; padding-left:34px; font-size:13px; font-weight:700; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6); pointer-events:none; }
-    .hub { position:absolute; top:50%; left:50%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; background:#1b2230; border:4px solid #fbbf24; z-index:2; display:flex; align-items:center; justify-content:center; font-size:20px; }
-    .result { min-height:26px; font-size:18px; font-weight:800; margin-bottom:8px; color:#3b82f6; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:10; display:flex; align-items:center; justify-content:center; }
+    .modal { background:#1b2230; border-radius:20px; padding:24px; width:90%; max-width:320px; position:relative; }
+    .modal h3 { margin-bottom:16px; font-size:20px; }
+    .modal input { width:100%; padding:14px; border-radius:12px; border:2px solid #2a3344; background:#0f1420; color:#fff; font-size:18px; margin-bottom:12px; text-align:center; }
+    .modal input:focus { outline:none; border-color:#fbbf24; }
+    .modal .btn { margin-top:8px; }
+    .modal .close { position:absolute; top:12px; right:12px; background:none; border:none; color:#9aa3b2; font-size:24px; cursor:pointer; }
+    .exchange-info { background:#2a3344; border-radius:12px; padding:12px; margin-bottom:16px; font-size:14px; color:#9aa3b2; }
+    .exchange-info b { color:#fbbf24; }
   </style>
 </head>
 <body>
@@ -79,65 +80,78 @@
     <div class="game-card" onclick="startClicker()">
       <div class="icon">🐹</div><h3>Тапалка</h3><p>Тапай хомяка и прокачивай</p>
     </div>
-    <div class="game-card" onclick="startMines()">
-      <div class="icon">💣</div><h3>Мины</h3><p>Найди безопасные клетки</p>
-    </div>
-    <div class="game-card" onclick="startRoulette()">
-      <div class="icon">🎡</div><h3>Рулетка</h3><p>Крути колесо и лови удачу</p>
-    </div>
   </div>
 
   <div id="clicker" class="hidden">
-    <button class="btn back" onclick="showGames()">← К играм</button>
+    <div class="header">
+      <button class="btn back" onclick="showGames()" style="margin-bottom:0; width:auto; padding:10px 20px; display:inline-block;">← К играм</button>
+      <button class="stars-btn" onclick="openStarsModal()">⭐</button>
+    </div>
     <div class="card">
-      <div class="balance"><span id="coins">0</span> 🪙</div>
+      <div class="balance-row">
+        <div class="balance-item">
+          <div class="label">Монеты</div>
+          <div class="value coins"><span id="coins">0</span> 🪙</div>
+        </div>
+        <div class="balance-item">
+          <div class="label">Звёзды</div>
+          <div class="value stars"><span id="stars">0</span> ⭐</div>
+        </div>
+      </div>
+      
       <div class="per">+<span id="power">1</span> за тап</div>
       <div class="stage-name" id="stageName">🐹 Малыш-хомяк</div>
+      
       <div class="hamster-wrap">
         <div class="glow" id="glow"></div>
         <div class="hamster" id="hamster" onclick="tap()">🐹</div>
         <div class="acc" id="acc"></div>
       </div>
+      
       <div class="prog"><i id="progBar"></i></div>
       <div class="prog-lbl" id="progLbl"></div>
+      
       <button class="btn gold" onclick="buyUpgrade()">⚡ Улучшить (<span id="upCost">50</span>)</button>
+      <button class="btn stars" onclick="openExchangeModal()">💱 Обменять ⭐ на 🪙</button>
+      
       <div class="admin hidden" id="adminBox">
         <h3>🛠 Админ-панель (ID: <span id="myId"></span>)</h3>
         <div class="row">
           <button class="btn green" onclick="addCoins(10000)">+10 000 🪙</button>
           <button class="btn" style="background:#7c3aed" onclick="maxLevel()">Макс ур.</button>
         </div>
-        <button class="btn" style="background:#dc2626" onclick="resetAll()">🗑 Сбросить всё</button>
+        <div class="row">
+          <button class="btn stars" onclick="addStars(100)">+100 ⭐</button>
+          <button class="btn" style="background:#dc2626" onclick="resetAll()">🗑 Сброс</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="mines" class="hidden">
-    <button class="btn back" onclick="showGames()">← К играм</button>
-    <div class="card">
-      <div class="balance"><span id="minesCoins">0</span> 🪙</div>
-      <div class="mines-info">
-        <span>💣 Мин: <b id="minesCount">5</b></span>
-        <span>✅ Открыто: <b id="openedCount">0</b>/20</span>
+  <div id="starsModal" class="modal-overlay hidden">
+    <div class="modal">
+      <button class="close" onclick="closeStarsModal()">✕</button>
+      <h3>⭐ Пополнить звёзды</h3>
+      <div class="exchange-info">
+        Введите количество звёзд для пополнения баланса
       </div>
-      <div class="mines-grid" id="minesGrid"></div>
-      <button class="btn green" onclick="initMines()">🔄 Новая игра</button>
+      <input type="number" id="starsInput" placeholder="Количество звёзд" min="1">
+      <button class="btn stars" onclick="addStarsFromInput()">Пополнить</button>
+      <button class="btn gray" onclick="closeStarsModal()">Отмена</button>
     </div>
   </div>
 
-  <!-- ЭКРАН 5: РУЛЕТКА -->
-  <div id="roulette" class="hidden">
-    <button class="btn back" onclick="showGames()">← К играм</button>
-    <div class="card">
-      <div class="balance"><span id="rollCoins">0</span> 🪙</div>
-      <div class="sub">Крутка стоит <b id="rollCost">100</b> 🪙</div>
-      <div class="wheel-wrap">
-        <div class="pointer"></div>
-        <div class="wheel" id="wheel"></div>
-        <div class="hub">🎡</div>
+  <div id="exchangeModal" class="modal-overlay hidden">
+    <div class="modal">
+      <button class="close" onclick="closeExchangeModal()">✕</button>
+      <h3>💱 Обмен звёзд на монеты</h3>
+      <div class="exchange-info">
+        Курс: <b>1 ⭐ = 1000 🪙</b><br>
+        У вас: <b id="exchangeStars">0</b> ⭐
       </div>
-      <div class="result" id="rollResult"></div>
-      <button class="btn gold" id="spinBtn" onclick="spin()">🎰 Крутить (100)</button>
+      <input type="number" id="exchangeInput" placeholder="Сколько ⭐ обменять" min="1">
+      <button class="btn stars" onclick="exchangeStars()">Обменять</button>
+      <button class="btn gray" onclick="closeExchangeModal()">Отмена</button>
     </div>
   </div>
 
@@ -161,6 +175,7 @@
     ];
 
     let coins  = parseInt(localStorage.getItem('coins')  || 0);
+    let stars  = parseInt(localStorage.getItem('stars')  || 0);
     let level  = parseInt(localStorage.getItem('level')  || 0);
     let upCost = parseInt(localStorage.getItem('upCost') || 50);
     let power  = 1 + level;
@@ -171,18 +186,18 @@
       power = 1 + level;
     }
 
-    function hideAll(){ ['home','games-menu','clicker','mines','roulette'].forEach(id=>document.getElementById(id).classList.add('hidden')); }
-    function show(id){ hideAll(); document.getElementById(id).classList.remove('hidden'); }
-    function showGames(){ show('games-menu'); }
-    function goHome(){ show('home'); }
-    function startClicker(){ show('clicker'); renderClicker(); }
-
-    function save(){ localStorage.setItem('coins',coins); localStorage.setItem('level',level); localStorage.setItem('upCost',upCost); }
+    function save(){ 
+      localStorage.setItem('coins',coins); 
+      localStorage.setItem('stars',stars);
+      localStorage.setItem('level',level); 
+      localStorage.setItem('upCost',upCost); 
+    }
     function stageOf(lv){ let s=STAGES[0]; for(const x of STAGES){ if(lv>=x.at) s=x; } return s; }
     function nextAt(lv){ for(const x of STAGES){ if(x.at>lv) return x.at; } return null; }
 
-    function renderClicker(){
+    function render(){
       document.getElementById('coins').textContent = coins;
+      document.getElementById('stars').textContent = stars;
       document.getElementById('power').textContent = power;
       document.getElementById('upCost').textContent = upCost;
       const st = stageOf(level);
@@ -195,121 +210,54 @@
       else { const prev=stageOf(level).at; bar.style.width=Math.round((level-prev)/(nx-prev)*100)+'%'; lbl.textContent=`До эволюции: ${level-prev} / ${nx-prev}`; }
     }
 
-    function tap(){ coins+=power; renderClicker(); save(); tg.HapticFeedback.impactOccurred('light'); }
+    function tap(){ coins+=power; render(); save(); tg.HapticFeedback.impactOccurred('light'); }
     function buyUpgrade(){
-      if(coins<upCost){ tg.HapticFeedback.notificationOccurred('error'); return; }
+      if(coins<upCost){ tg.HapticFeedback.notificationOccurred('error'); toast('Мало монет!'); return; }
       const b=stageOf(level); coins-=upCost; level+=1; power=1+level; upCost=Math.round(upCost*1.6);
-      const a=stageOf(level); renderClicker(); save();
+      const a=stageOf(level); render(); save();
       if(a!==b){ toast('🎉 Эволюция! '+a.name); tg.HapticFeedback.notificationOccurred('success'); }
       else tg.HapticFeedback.notificationOccurred('light');
     }
 
-    function addCoins(n){ coins+=n; renderClicker(); save(); toast('+'+n+' 🪙'); }
-    function maxLevel(){ level=15; power=16; coins+=100000; renderClicker(); save(); toast('🐉 Легенда!'); }
-    function resetAll(){ coins=0; level=0; upCost=50; power=1; renderClicker(); save(); toast('🗑 Сброшено'); }
+    function addCoins(n){ coins+=n; render(); save(); toast('+'+n+' 🪙'); }
+    function addStars(n){ stars+=n; render(); save(); toast('+'+n+' ⭐'); }
+    function maxLevel(){ level=15; power=16; coins+=100000; render(); save(); toast('🐉 Легенда!'); }
+    function resetAll(){ coins=0; stars=0; level=0; upCost=50; power=1; render(); save(); toast('🗑 Сброшено'); }
 
     const myId = tg.initDataUnsafe?.user?.id || 0;
     document.getElementById('myId').textContent = myId;
     if (myId && ADMIN_IDS.includes(myId)) document.getElementById('adminBox').classList.remove('hidden');
 
-    /* ===== МИНЫ ===== */
-    let minesBoard=[], minesOpened=0, minesTotal=5, minesGameOver=false;
-    function startMines(){ show('mines'); initMines(); }
-    function initMines(){
-      minesOpened=0; minesGameOver=false;
-      document.getElementById('minesCoins').textContent=coins;
-      document.getElementById('minesCount').textContent=minesTotal;
-      document.getElementById('openedCount').textContent=0;
-      const grid=document.getElementById('minesGrid'); grid.innerHTML=''; minesBoard=Array(25).fill(false);
-      let placed=0; while(placed<minesTotal){ const p=Math.floor(Math.random()*25); if(!minesBoard[p]){ minesBoard[p]=true; placed++; } }
-      for(let i=0;i<25;i++){ const c=document.createElement('div'); c.className='mine-cell'; c.onclick=()=>openCell(i,c); grid.appendChild(c); }
-    }
-    function openCell(i,cell){
-      if(minesGameOver||cell.classList.contains('opened'))return;
-      cell.classList.add('opened');
-      if(minesBoard[i]){
-        cell.classList.add('mine'); cell.textContent='💣'; minesGameOver=true;
-        toast('💥 Бум! Ты проиграл'); tg.HapticFeedback.notificationOccurred('error');
-        document.querySelectorAll('.mine-cell').forEach((c,k)=>{ if(minesBoard[k]&&!c.classList.contains('mine')){ c.classList.add('mine'); c.textContent='💣'; } });
-      } else {
-        cell.classList.add('safe'); cell.textContent='✅'; minesOpened++;
-        document.getElementById('openedCount').textContent=minesOpened; tg.HapticFeedback.impactOccurred('light');
-        if(minesOpened===25-minesTotal){ const r=minesOpened*10; coins+=r; save(); document.getElementById('minesCoins').textContent=coins; toast('🎉 Победа! +'+r+' 🪙'); tg.HapticFeedback.notificationOccurred('success'); minesGameOver=true; }
-      }
+    function hideAll(){ ['home','games-menu','clicker'].forEach(id=>document.getElementById(id).classList.add('hidden')); }
+    function show(id){ hideAll(); document.getElementById(id).classList.remove('hidden'); }
+    function showGames(){ show('games-menu'); }
+    function goHome(){ show('home'); }
+    function startClicker(){ show('clicker'); render(); }
+
+    function openStarsModal(){ document.getElementById('starsModal').classList.remove('hidden'); document.getElementById('starsInput').value=''; }
+    function closeStarsModal(){ document.getElementById('starsModal').classList.add('hidden'); }
+    function addStarsFromInput(){
+      const val = parseInt(document.getElementById('starsInput').value);
+      if(!val || val<1){ toast('Введите число!'); return; }
+      stars += val; render(); save(); closeStarsModal(); toast('+'+val+' ⭐');
     }
 
-    /* ===== РУЛЕТКА ===== */
-    const PRIZES = [
-      { label:"+25",   color:"#3b82f6", val:25   },
-      { label:"+50",   color:"#22c55e", val:50   },
-      { label:"+100",  color:"#06b6d4", val:100  },
-      { label:"💨 0",  color:"#64748b", val:0    },
-      { label:"+200",  color:"#a855f7", val:200  },
-      { label:"-50",   color:"#ef4444", val:-50  },
-      { label:"+500",  color:"#f59e0b", val:500  },
-      { label:"🎁 1000",color:"#ec4899", val:1000 },
-    ];
-    const ROLL_COST = 100;
-    let wheelAngle = 0, spinning = false;
-
-    function buildWheel(){
-      const wheel = document.getElementById('wheel');
-      wheel.innerHTML = '';
-      const n = PRIZES.length, step = 360/n;
-      // цветные сектора
-      let grad = 'conic-gradient(from 0deg';
-      for(let i=0;i<n;i++){ grad += `, ${PRIZES[i].color} ${i*step}deg ${(i+1)*step}deg`; }
-      grad += ')';
-      wheel.style.background = grad;
-      // подписи секторов
-      for(let i=0;i<n;i++){
-        const s = document.createElement('div');
-        s.className = 'seg';
-        s.style.transform = `rotate(${i*step + step/2}deg)`;
-        s.textContent = PRIZES[i].label;
-        wheel.appendChild(s);
-      }
+    function openExchangeModal(){ 
+      document.getElementById('exchangeModal').classList.remove('hidden'); 
+      document.getElementById('exchangeStars').textContent = stars;
+      document.getElementById('exchangeInput').value=''; 
     }
-
-    function startRoulette(){ show('roulette'); buildWheel(); document.getElementById('rollCoins').textContent=coins; document.getElementById('rollCost').textContent=ROLL_COST; document.getElementById('rollResult').textContent=''; }
-
-    function spin(){
-      if(spinning) return;
-      if(coins < ROLL_COST){ toast('Мало монет! 🪙'); tg.HapticFeedback.notificationOccurred('error'); return; }
-      spinning = true;
-      coins -= ROLL_COST; save();
-      document.getElementById('rollCoins').textContent = coins;
-      document.getElementById('rollResult').textContent = '';
-      document.getElementById('spinBtn').disabled = true;
-      tg.HapticFeedback.impactOccurred('medium');
-
-      const n = PRIZES.length, step = 360/n;
-      const win = Math.floor(Math.random()*n);
-      // чтобы центр сектора win оказался под стрелкой сверху (0deg)
-      const target = 360*5 + (360 - (win*step + step/2));
-      wheelAngle += target;
-      const wheel = document.getElementById('wheel');
-      wheel.classList.add('spin');
-      wheel.style.transform = `rotate(${wheelAngle}deg)`;
-
-      const done = () => {
-        wheel.removeEventListener('transitionend', done);
-        spinning = false;
-        document.getElementById('spinBtn').disabled = false;
-        const p = PRIZES[win];
-        coins += p.val; save();
-        document.getElementById('rollCoins').textContent = coins;
-        const r = document.getElementById('rollResult');
-        if(p.val > 0){ r.textContent = `🎉 Выигрыш: +${p.val} 🪙`; r.style.color = '#22c55e'; tg.HapticFeedback.notificationOccurred('success'); }
-        else if(p.val < 0){ r.textContent = `😢 Проигрыш: ${p.val} 🪙`; r.style.color = '#ef4444'; tg.HapticFeedback.notificationOccurred('error'); }
-        else { r.textContent = `😐 Пусто`; r.style.color = '#9aa3b2'; tg.HapticFeedback.impactOccurred('light'); }
-      };
-      wheel.addEventListener('transitionend', done);
+    function closeExchangeModal(){ document.getElementById('exchangeModal').classList.add('hidden'); }
+    function exchangeStars(){
+      const val = parseInt(document.getElementById('exchangeInput').value);
+      if(!val || val<1){ toast('Введите число!'); return; }
+      if(val>stars){ toast('Мало звёзд!'); return; }
+      stars -= val; coins += val*1000; render(); save(); closeExchangeModal(); toast('+'+val*1000+' 🪙');
     }
 
     function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
 
-    renderClicker();
+    render();
   </script>
 </body>
 </html>
