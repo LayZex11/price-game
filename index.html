@@ -15,8 +15,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .logo{font-weight:900;font-size:20px;color:#fff;}
 .logo .up{color:#f5c542;}
 .logo .arr{font-size:10px;color:#f59e0b;margin-left:2px;}
-.hbal{display:flex;align-items:center;gap:5px;font-weight:700;font-size:15px;margin-left:4px;}
-.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;margin-left:8px;}
 .spill{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:7px 11px;font-weight:700;font-size:14px;cursor:pointer;}
 .spill .st{color:#fbbf24;}
 .spill .ch{color:#8b90a8;font-size:10px;}
@@ -92,7 +91,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 
 <div class="hdr">
   <div class="logo">Flesh<span class="up">UP</span><span class="arr">↗</span></div>
-  <div class="hbal"><span class="dot"></span><span id="hdrStars">0</span></div>
+  <div class="dot"></div>
   <div class="spill" onclick="openStarsModal()"><span class="st">⭐</span><span id="hdrStars2">0</span><span class="ch">▾</span></div>
   <button class="topup" onclick="openStarsModal()">Пополнить</button>
 </div>
@@ -191,12 +190,11 @@ const GIFTS=[
 ];
 
 let stars=parseInt(localStorage.getItem('stars')||0);
-let bet=null, target=null, mult=0, extra=0;
+let bet=null, target=null, mult=2, extra=0; // по умолчанию ×2
 let arrowAngle=0, spinning=false;
 
 function save(){localStorage.setItem('stars',stars);}
 function render(){
-  document.getElementById('hdrStars').textContent=stars;
   document.getElementById('hdrStars2').textContent=stars;
 }
 
@@ -210,7 +208,6 @@ function updateChance(){
   let chance=0;
   if(bet&&target&&mult){
     const totalBet=bet.price+extra;
-    // Шанс = (ставка * множитель) / цель * 100%
     chance=Math.min(95,Math.max(1,(totalBet*mult/target.price)*100));
   }
   document.getElementById('chanceVal').textContent=Math.floor(chance);
@@ -300,23 +297,14 @@ function doUpgrade(){
   const aw=document.getElementById('arrowWrap');
   const winDeg=chance*3.6;
   
-  // Зелёный сектор: от 0° до winDeg (сверху, по часовой стрелке)
-  // Стрелка изначально смотрит вниз (180°)
-  // Для победы: стрелка должна указывать на угол от 0° до winDeg
-  // Для проигрыша: стрелка должна указывать на угол от winDeg до 360°
-  
   let targetAngle;
   if(win){
-    // Попасть в зелёный сектор (0..winDeg)
     targetAngle=Math.random()*winDeg*0.9+winDeg*0.05;
   } else {
-    // Попасть в красный сектор (winDeg..360)
     targetAngle=winDeg+(Math.random()*(360-winDeg)*0.9)+(360-winDeg)*0.05;
   }
   
-  // Стрелка смотрит вниз (180°), нужно повернуть её на (180 - targetAngle)
   let rotation=180-targetAngle;
-  // Добавляем полные обороты для анимации
   arrowAngle+=360*4+rotation;
   
   aw.style.transform=`rotate(${arrowAngle}deg)`;
@@ -341,7 +329,10 @@ function doUpgrade(){
 
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);}
 
-render();updateChance();
+// Инициализация: выбираем ×2 по умолчанию
+setMult(2);
+render();
+updateChance();
 </script>
 </body>
 </html>
