@@ -19,6 +19,7 @@
     .btn:active { transform:scale(.97); }
     .btn.gray { background:#475569; }
     .btn.gold { background:#d97706; }
+    .btn.green { background:#16a34a; }
     .hidden { display:none; }
     .balance { font-size:42px; font-weight:800; color:#3b82f6; margin-bottom:4px; }
     .per { color:#9aa3b2; margin-bottom:14px; }
@@ -39,20 +40,58 @@
     .admin h3 { color:#fbbf24; font-size:14px; margin-bottom:8px; }
     .admin .row { display:flex; gap:8px; }
     .admin .btn { font-size:13px; padding:10px; margin-top:8px; }
+
+    /* Меню выбора игр */
+    .game-card { background:#2a3344; border-radius:16px; padding:20px; margin-bottom:12px; cursor:pointer; transition:transform .1s; }
+    .game-card:active { transform:scale(.97); }
+    .game-card .icon { font-size:48px; margin-bottom:8px; }
+    .game-card h3 { font-size:18px; margin-bottom:4px; }
+    .game-card p { color:#9aa3b2; font-size:14px; }
+
+    /* Игра Мины */
+    .mines-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:16px 0; }
+    .mine-cell { aspect-ratio:1; background:#2a3344; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px; cursor:pointer; transition:background .2s; user-select:none; }
+    .mine-cell:active { transform:scale(.95); }
+    .mine-cell.opened { background:#1e293b; }
+    .mine-cell.mine { background:#dc2626; }
+    .mine-cell.safe { background:#16a34a; }
+    .mines-info { display:flex; justify-content:space-between; margin-bottom:12px; font-size:14px; color:#9aa3b2; }
+    .mines-info b { color:#fff; font-size:16px; }
   </style>
 </head>
 <body>
 
+  <!-- ЭКРАН 1: ГЛАВНАЯ -->
   <div id="home">
-    <div class="header"><h1>🐹 PriceGame</h1><p>Прокачивай хомяка и эволюционируй</p></div>
+    <div class="header"><h1>🐹 PriceGame</h1><p>Выбери игру и зарабатывай</p></div>
     <div class="card">
       <div class="big">🎮</div><h2>Ready to Play?</h2>
-      <p class="sub">Тапай хомяка и качай силу</p>
-      <button class="btn" onclick="startGame()">Play Now</button>
+      <p class="sub">Выбери игру из списка</p>
+      <button class="btn" onclick="showGames()">Play Now</button>
     </div>
   </div>
 
-  <div id="game" class="hidden">
+  <!-- ЭКРАН 2: МЕНЮ ВЫБОРА ИГР -->
+  <div id="games-menu" class="hidden">
+    <div class="header"><h1>🎯 Выбери игру</h1></div>
+    
+    <div class="game-card" onclick="startClicker()">
+      <div class="icon">🐹</div>
+      <h3>Тапалка</h3>
+      <p>Тапай хомяка и прокачивай</p>
+    </div>
+
+    <div class="game-card" onclick="startMines()">
+      <div class="icon">💣</div>
+      <h3>Мины</h3>
+      <p>Найди безопасные клетки</p>
+    </div>
+
+    <button class="btn gray" onclick="goHome()">← На главную</button>
+  </div>
+
+  <!-- ЭКРАН 3: КЛИКЕР (ХОМЯК) -->
+  <div id="clicker" class="hidden">
     <div class="card">
       <div class="balance"><span id="coins">0</span> 🪙</div>
       <div class="per">+<span id="power">1</span> за тап</div>
@@ -65,16 +104,30 @@
       <div class="prog"><i id="progBar"></i></div>
       <div class="prog-lbl" id="progLbl"></div>
       <button class="btn gold" onclick="buyUpgrade()">⚡ Улучшить (<span id="upCost">50</span>)</button>
-      <button class="btn gray" onclick="goHome()">← На главную</button>
+      <button class="btn gray" onclick="showGames()">← К играм</button>
 
       <div class="admin hidden" id="adminBox">
         <h3>🛠 Админ-панель (ID: <span id="myId"></span>)</h3>
         <div class="row">
-          <button class="btn" style="background:#16a34a" onclick="addCoins(10000)">+10 000 🪙</button>
+          <button class="btn green" onclick="addCoins(10000)">+10 000 🪙</button>
           <button class="btn" style="background:#7c3aed" onclick="maxLevel()">Макс ур.</button>
         </div>
         <button class="btn" style="background:#dc2626" onclick="resetAll()">🗑 Сбросить всё</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 4: МИНЫ -->
+  <div id="mines" class="hidden">
+    <div class="card">
+      <div class="balance"><span id="minesCoins">0</span> 🪙</div>
+      <div class="mines-info">
+        <span>💣 Мин: <b id="minesCount">5</b></span>
+        <span>✅ Открыто: <b id="openedCount">0</b>/20</span>
+      </div>
+      <div class="mines-grid" id="minesGrid"></div>
+      <button class="btn green" onclick="initMines()">🔄 Новая игра</button>
+      <button class="btn gray" onclick="showGames()">← К играм</button>
     </div>
   </div>
 
@@ -84,8 +137,7 @@
     const tg = window.Telegram.WebApp;
     tg.ready(); tg.expand();
 
-    // 👇 ВПИШИ СЮДА СВОЙ TELEGRAM ID (число из @userinfobot)
-    const ADMIN_ID = 5065391607;
+    const ADMIN_IDS = [5065391607];
 
     const STAGES = [
       { at:0,  name:"🐹 Малыш-хомяк",     acc:"",     color:"#6b7280" },
@@ -103,20 +155,31 @@
     let upCost = parseInt(localStorage.getItem('upCost') || 50);
     let power  = 1 + level;
 
-    // МИГРАЦИЯ: если level не был, вычисляем из старого power
     if (!localStorage.getItem('level') && localStorage.getItem('power')) {
       level = Math.max(0, parseInt(localStorage.getItem('power')) - 1);
       localStorage.setItem('level', level);
       power = 1 + level;
     }
 
+    function hideAll() {
+      ['home','games-menu','clicker','mines'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+    function show(id) { hideAll(); document.getElementById(id).classList.remove('hidden'); }
+    function showGames() { show('games-menu'); }
+    function goHome() { show('home'); }
+
+    // Кликер
+    function startClicker() { show('clicker'); renderClicker(); }
+    
     function save(){ localStorage.setItem('coins',coins); localStorage.setItem('level',level); localStorage.setItem('upCost',upCost); }
     function stageOf(lv){ let s=STAGES[0]; for(const x of STAGES){ if(lv>=x.at) s=x; } return s; }
     function nextAt(lv){ for(const x of STAGES){ if(x.at>lv) return x.at; } return null; }
 
-    function render(){
-      document.getElementById('coins').textContent  = coins;
-      document.getElementById('power').textContent  = power;
+    function renderClicker(){
+      document.getElementById('coins').textContent = coins;
+      document.getElementById('power').textContent = power;
       document.getElementById('upCost').textContent = upCost;
       const st = stageOf(level);
       document.getElementById('stageName').textContent = st.name;
@@ -127,30 +190,97 @@
       if(nx===null){ bar.style.width='100%'; lbl.textContent='Максимальная эволюция! 🏆'; }
       else { const prev=stageOf(level).at; bar.style.width=Math.round((level-prev)/(nx-prev)*100)+'%'; lbl.textContent=`До эволюции: ${level-prev} / ${nx-prev}`; }
     }
-    function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
-    function show(id){ document.getElementById('home').classList.add('hidden'); document.getElementById('game').classList.add('hidden'); document.getElementById(id).classList.remove('hidden'); }
-    function startGame(){ show('game'); render(); }
-    function goHome(){ show('home'); }
-    function tap(){ coins+=power; render(); save(); tg.HapticFeedback.impactOccurred('light'); }
+
+    function tap(){ coins+=power; renderClicker(); save(); tg.HapticFeedback.impactOccurred('light'); }
     function buyUpgrade(){
       if(coins<upCost){ tg.HapticFeedback.notificationOccurred('error'); return; }
       const b=stageOf(level); coins-=upCost; level+=1; power=1+level; upCost=Math.round(upCost*1.6);
-      const a=stageOf(level); render(); save();
+      const a=stageOf(level); renderClicker(); save();
       if(a!==b){ const h=document.getElementById('hamster'); h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); toast('🎉 Эволюция! '+a.name); tg.HapticFeedback.notificationOccurred('success'); }
       else tg.HapticFeedback.notificationOccurred('light');
     }
 
-    // --- админ ---
-    function addCoins(n){ coins+=n; render(); save(); toast('+'+n+' 🪙'); }
-    function maxLevel(){ level=15; power=16; coins+=100000; render(); save(); toast('🐉 Легенда!'); }
-    function resetAll(){ coins=0; level=0; upCost=50; power=1; render(); save(); toast('🗑 Сброшено'); }
+    function addCoins(n){ coins+=n; renderClicker(); save(); toast('+'+n+' 🪙'); }
+    function maxLevel(){ level=15; power=16; coins+=100000; renderClicker(); save(); toast('🐉 Легенда!'); }
+    function resetAll(){ coins=0; level=0; upCost=50; power=1; renderClicker(); save(); toast('🗑 Сброшено'); }
 
-    // показать админку только владельцу
     const myId = tg.initDataUnsafe?.user?.id || 0;
     document.getElementById('myId').textContent = myId;
-    if (myId && myId === ADMIN_ID) document.getElementById('adminBox').classList.remove('hidden');
+    if (myId && ADMIN_IDS.includes(myId)) document.getElementById('adminBox').classList.remove('hidden');
 
-    render();
+    // Игра Мины
+    let minesBoard = [];
+    let minesOpened = 0;
+    let minesTotal = 5;
+    let minesGameOver = false;
+
+    function startMines() { show('mines'); initMines(); }
+
+    function initMines() {
+      minesOpened = 0;
+      minesGameOver = false;
+      document.getElementById('minesCoins').textContent = coins;
+      document.getElementById('minesCount').textContent = minesTotal;
+      document.getElementById('openedCount').textContent = 0;
+      
+      const grid = document.getElementById('minesGrid');
+      grid.innerHTML = '';
+      minesBoard = Array(25).fill(false);
+      
+      let placed = 0;
+      while(placed < minesTotal) {
+        const pos = Math.floor(Math.random() * 25);
+        if(!minesBoard[pos]) { minesBoard[pos] = true; placed++; }
+      }
+      
+      for(let i=0; i<25; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'mine-cell';
+        cell.onclick = () => openCell(i, cell);
+        grid.appendChild(cell);
+      }
+    }
+
+    function openCell(index, cell) {
+      if(minesGameOver || cell.classList.contains('opened')) return;
+      
+      cell.classList.add('opened');
+      
+      if(minesBoard[index]) {
+        cell.classList.add('mine');
+        cell.textContent = '💣';
+        minesGameOver = true;
+        toast('💥 Бум! Ты проиграл');
+        tg.HapticFeedback.notificationOccurred('error');
+        
+        document.querySelectorAll('.mine-cell').forEach((c, i) => {
+          if(minesBoard[i] && !c.classList.contains('mine')) {
+            c.classList.add('mine');
+            c.textContent = '💣';
+          }
+        });
+      } else {
+        cell.classList.add('safe');
+        cell.textContent = '✅';
+        minesOpened++;
+        document.getElementById('openedCount').textContent = minesOpened;
+        tg.HapticFeedback.impactOccurred('light');
+        
+        if(minesOpened === 25 - minesTotal) {
+          const reward = minesOpened * 10;
+          coins += reward;
+          save();
+          document.getElementById('minesCoins').textContent = coins;
+          toast(`🎉 Победа! +${reward} 🪙`);
+          tg.HapticFeedback.notificationOccurred('success');
+          minesGameOver = true;
+        }
+      }
+    }
+
+    function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
+
+    renderClicker();
   </script>
 </body>
 </html>
