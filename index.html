@@ -10,19 +10,16 @@
 html,body{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;overscroll-behavior:none}
 body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0c0e1d;color:#fff;min-height:100vh;padding:110px 14px 100px;position:relative}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,#1b2150 0%,#0c0e1d 55%);z-index:-1}
-.hdr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px;background:linear-gradient(180deg,#0c0e1d 70%,rgba(12,14,29,0));z-index:5}
-.logo{font-weight:900;font-size:20px}
+.hdr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:10px 12px;background:linear-gradient(180deg,#0c0e1d 70%,rgba(12,14,29,0));z-index:5}
+.logo{font-weight:900;font-size:18px;white-space:nowrap}
 .logo .up{color:#f5c542}
-.logo .arr{font-size:10px;color:#f59e0b;margin-left:2px}
-.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;margin-left:8px}
-.spill{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:7px 11px;font-weight:700;font-size:14px;cursor:pointer}
+.logo .arr{font-size:9px;color:#f59e0b;margin-left:1px}
+.dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;flex-shrink:0}
+.spill{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:6px 9px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 .spill .st{color:#fbbf24}
-.spill .ch{color:#8b90a8;font-size:10px}
-.profile-mini{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:4px 10px 4px 4px;cursor:pointer;max-width:120px}
-.profile-mini .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#8b7cf6,#5b8def);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;overflow:hidden;flex-shrink:0}
-.profile-mini .av img{width:100%;height:100%;object-fit:cover;display:block}
-.profile-mini .pn{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topup{margin-left:auto;background:linear-gradient(135deg,#8b7cf6,#5b8def);border:none;border-radius:99px;padding:9px 14px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.profile-mini{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#8b7cf6,#5b8def);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;overflow:hidden;cursor:pointer;flex-shrink:0;border:2px solid rgba(255,255,255,.15)}
+.profile-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.topup{margin-left:auto;background:linear-gradient(135deg,#8b7cf6,#5b8def);border:none;border-radius:99px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
 .page{display:none}
 .page.active{display:block}
 .prof-card{background:linear-gradient(160deg,#22264a,#151832);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:18px;margin-bottom:14px}
@@ -132,10 +129,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
   <div class="logo">Flesh<span class="up">UP</span><span class="arr">↗</span></div>
   <div class="dot"></div>
   <div class="spill" onclick="openStarsModal()"><span class="st">⭐</span><span id="hdrStars2">0</span><span class="ch">▾</span></div>
-  <div class="profile-mini" onclick="openProfileModal()">
-    <div class="av" id="profileAv">?</div>
-    <div class="pn" id="profileName">Гость</div>
-  </div>
+  <div class="profile-mini" id="profileMini" onclick="showPage('profile')"><img id="profileMiniImg" style="display:none"></div>
   <button class="topup" onclick="openStarsModal()">Пополнить</button>
 </div>
 
@@ -181,9 +175,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
     <div class="prof-actions">
       <button class="fill" onclick="openStarsModal()">Пополнить</button>
       <button class="outline" onclick="openWithdrawModal()">Вывести</button>
-    </div>
-    <div id="adminBtnWrap" style="display:none;margin-bottom:14px;">
-      <button class="btn" style="background:linear-gradient(135deg,#111827,#374151)" onclick="openAdmin()">🛠 Админ-панель</button>
     </div>
     <div class="prof-rank">
       <div class="rank-row">
@@ -257,30 +248,12 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
   </div>
 </div>
 
-<div id="starsModal" class="ov"><div class="mod"><button class="x" onclick="closeStarsModal()">✕</button><h3>⭐ Пополнить звёзды</h3><div class="info">Пополнение пока недоступно</div><button class="btn" onclick="closeStarsModal()">Понятно</button></div></div>
+<div id="starsModal" class="ov"><div class="mod"><button class="x" onclick="closeStarsModal()">✕</button><h3>⭐ Пополнить звёзды</h3><div class="info">Введите количество звёзд</div><input type="number" id="starsInput" placeholder="Количество звёзд" min="1"><button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200" onclick="addStarsFromInput()">Пополнить</button><button class="btn" onclick="closeStarsModal()">Отмена</button></div></div>
 <div id="withdrawModal" class="ov"><div class="mod"><button class="x" onclick="closeWithdrawModal()">✕</button><h3>💸 Вывести звёзды</h3><div class="info">Введите сумму для вывода</div><input type="number" id="withdrawInput" placeholder="Сколько ⭐ вывести" min="1"><button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200" onclick="doWithdraw()">Вывести</button><button class="btn" onclick="closeWithdrawModal()">Отмена</button></div></div>
 <div id="extraModal" class="ov"><div class="mod"><button class="x" onclick="closeExtraModal()">✕</button><h3>➕ Доплата звёздами</h3><div class="info">Добавьте звёзды к ставке</div><input type="number" id="extraInput" placeholder="Сколько ⭐ добавить" min="0" oninput="updateExtraPreview()"><div class="extra-preview" id="extraPreview" style="display:none"></div><button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200" onclick="addExtra()">Добавить</button><button class="btn" onclick="closeExtraModal()">Отмена</button></div></div>
-<div id="profileModal" class="ov"><div class="mod"><button class="x" onclick="closeProfileModal()">✕</button><h3>👤 Профиль</h3><div class="info" id="profileInfo">Авторизация через Telegram</div><input type="text" id="guestNameInput" placeholder="Ваше имя"><button class="btn" style="background:linear-gradient(135deg,#8b7cf6,#5b8def)" onclick="saveGuestName()">Сохранить имя</button><button class="btn" onclick="closeProfileModal()">Закрыть</button></div></div>
-
-<div id="adminModal" class="ov">
-  <div class="mod">
-    <button class="x" onclick="closeAdmin()">✕</button>
-    <h3>🛠 Админ-панель</h3>
-    <div class="info" id="adminWho">—</div>
-    <input type="number" id="adminStarsInput" placeholder="Сколько ⭐ выдать/забрать">
-    <button class="btn" style="background:linear-gradient(135deg,#16a34a,#22c55e)" onclick="adminAddStars()">Выдать звёзды</button>
-    <button class="btn" style="background:linear-gradient(135deg,#dc2626,#ef4444)" onclick="adminTakeStars()">Забрать звёзды</button>
-    <button class="btn" id="adminBanBtn" style="background:linear-gradient(135deg,#f59e0b,#f97316);color:#1a1200" onclick="adminToggleBan()">Бан</button>
-    <button class="btn" onclick="adminClearInv()">Очистить инвентарь</button>
-    <button class="btn" onclick="adminResetStats()">Сбросить статистику</button>
-    <button class="btn" onclick="closeAdmin()">Закрыть</button>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
-const ADMIN_IDS=[5065391607];
 
 const GIFTS=[
   {pic:"🧸",name:"Мишка",price:50},
@@ -295,7 +268,6 @@ let stars=parseInt(localStorage.getItem('stars')||'0',10);
 let bet=null,target=null,extra=0,arrowAngle=0,spinning=false,user=null;
 let inventory=JSON.parse(localStorage.getItem('inventory')||'[]');
 let stats=JSON.parse(localStorage.getItem('stats')||'{"upgrades":0,"wins":0,"loses":0,"earned":0}');
-let banned=localStorage.getItem('banned')==='1';
 
 let audioCtx=null;
 function getAudio(){
@@ -336,7 +308,6 @@ function save(){
   localStorage.setItem('stars',String(stars));
   localStorage.setItem('inventory',JSON.stringify(inventory));
   localStorage.setItem('stats',JSON.stringify(stats));
-  localStorage.setItem('banned',banned?'1':'0');
 }
 function render(){
   document.getElementById('hdrStars2').textContent=stars;
@@ -386,27 +357,25 @@ function initProfile(){
     document.getElementById('profileName').textContent=name;
     document.getElementById('profName').textContent=name;
     document.getElementById('profSub').textContent=u.username?'@'+u.username:'Telegram';
-    const av1=document.getElementById('profileAv'),av2=document.getElementById('profAv');
-    if(u.photo_url){av1.innerHTML='<img src="'+u.photo_url+'">';av2.innerHTML='<img src="'+u.photo_url+'">';}
-    else{av1.textContent=name.slice(0,1).toUpperCase();av2.textContent=name.slice(0,1).toUpperCase();}
-    document.getElementById('profileInfo').innerHTML='Авторизован через Telegram<br><b>'+name+'</b>'+(u.username?' (@'+u.username+')':'');
-    document.getElementById('guestNameInput').style.display='none';
+    const av1=document.getElementById('profileMiniImg'),av2=document.getElementById('profAv');
+    if(u.photo_url){
+      av1.src=u.photo_url;av1.style.display='block';
+      av2.innerHTML='<img src="'+u.photo_url+'">';
+    } else {
+      const letter=name.slice(0,1).toUpperCase();
+      document.getElementById('profileMini').textContent=letter;
+      av2.textContent=letter;
+    }
   } else {
     const savedName=localStorage.getItem('guestName')||'Гость';
-    document.getElementById('profileName').textContent=savedName;
     document.getElementById('profName').textContent=savedName;
-    document.getElementById('profileAv').textContent=savedName.slice(0,1).toUpperCase();
-    document.getElementById('profAv').textContent=savedName.slice(0,1).toUpperCase();
+    const letter=savedName.slice(0,1).toUpperCase();
+    document.getElementById('profileMini').textContent=letter;
+    document.getElementById('profAv').textContent=letter;
     document.getElementById('profSub').textContent='гость';
-    document.getElementById('profileInfo').textContent='Вы не в Telegram. Введите имя вручную.';
-    document.getElementById('guestNameInput').value=savedName==='Гость'?'':savedName;
   }
   updateRank();
-  if(isAdmin()){document.getElementById('adminBtnWrap').style.display='block';}
 }
-function openProfileModal(){document.getElementById('profileModal').classList.add('active');}
-function closeProfileModal(){document.getElementById('profileModal').classList.remove('active');}
-function saveGuestName(){const v=document.getElementById('guestNameInput').value.trim();if(!v){toast('Введите имя!');return;}localStorage.setItem('guestName',v);initProfile();toast('Имя сохранено');closeProfileModal();}
   function showPage(p){
   document.getElementById('pageGame').classList.toggle('active',p==='game');
   document.getElementById('pageProfile').classList.toggle('active',p==='profile');
@@ -427,18 +396,15 @@ function updateChance(){
   const s=bet?bet.price+extra:0;
   const blocked=bet&&target&&s>target.price;
   const noMoney=bet&&s>stars;
-  const isBanned=banned;
   let t;
-  if(isBanned)t='Вы забанены';
-  else if(!bet||!target)t='выберите подарок';
+  if(!bet||!target)t='выберите подарок';
   else if(blocked)t='ставка не может быть выше цели';
   else if(noMoney)t='нужно '+s+' ⭐, на балансе '+stars;
   else t=s+' ⭐ → '+target.price+' ⭐ ('+l+'%)';
   document.getElementById('upgradeSub').textContent=t;
-  document.getElementById('upgradeBtn').disabled=!(bet&&target)||blocked||noMoney||isBanned;
+  document.getElementById('upgradeBtn').disabled=!(bet&&target)||blocked||noMoney;
 }
 function openGiftModal(kind){
-  if(banned){toast('Вы забанены');return;}
   window._giftKind=kind;
   document.getElementById('giftModalTitle').textContent=kind==='bet'?'Ваш подарок':'Хочу получить';
   document.getElementById('betSliderBlock').style.display=(kind==='bet')?'block':'none';
@@ -475,7 +441,6 @@ function pickGift(g){
   extra=0;closeGiftModal();updateChance();
 }
 function openExtraModal(){
-  if(banned){toast('Вы забанены');return;}
   document.getElementById('extraModal').classList.add('active');
   document.getElementById('extraInput').value='';
   document.getElementById('extraPreview').style.display='none';
@@ -493,8 +458,13 @@ function addExtra(){
   if(v>stars){toast('Мало звёзд!');return;}
   extra=v;closeExtraModal();updateChance();
 }
-function openStarsModal(){document.getElementById('starsModal').classList.add('active');}
+function openStarsModal(){document.getElementById('starsModal').classList.add('active');document.getElementById('starsInput').value='';}
 function closeStarsModal(){document.getElementById('starsModal').classList.remove('active');}
+function addStarsFromInput(){
+  const v=parseInt(document.getElementById('starsInput').value);
+  if(!v||v<1){toast('Введите число!');return;}
+  stars+=v;render();save();closeStarsModal();toast('+'+v+' ⭐');
+}
 function openWithdrawModal(){document.getElementById('withdrawModal').classList.add('active');document.getElementById('withdrawInput').value='';}
 function closeWithdrawModal(){document.getElementById('withdrawModal').classList.remove('active');}
 function doWithdraw(){
@@ -510,7 +480,6 @@ function activatePromo(){
   else toast('Неверный код');
 }
 function doUpgrade(){
-  if(banned){toast('Вы забанены');return;}
   if(spinning||!bet||!target)return;
   const totalBet=bet.price+extra;
   if(totalBet>target.price){toast('Ставка не может быть выше цели!');tg.HapticFeedback.notificationOccurred('error');return;}
@@ -561,36 +530,6 @@ function toast(m){
   t.textContent=m;t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),1600);
 }
-
-/* ===== АДМИН-ПАНЕЛЬ ===== */
-function isAdmin(){return user && ADMIN_IDS.includes(user.id);}
-function openAdmin(){
-  if(!isAdmin()){toast('Доступ запрещён');return;}
-  document.getElementById('adminWho').textContent='ID: '+user.id+' · '+(user.username?'@'+user.username:(user.first_name||''));
-  document.getElementById('adminStarsInput').value='';
-  document.getElementById('adminBanBtn').textContent=banned?'Разбанить':'Бан';
-  document.getElementById('adminModal').classList.add('active');
-}
-function closeAdmin(){document.getElementById('adminModal').classList.remove('active');}
-function adminAddStars(){
-  const v=parseInt(document.getElementById('adminStarsInput').value)||0;
-  if(v<=0){toast('Введите число');return;}
-  stars+=v;render();save();toast('+'+v+' ⭐ выдано');
-}
-function adminTakeStars(){
-  const v=parseInt(document.getElementById('adminStarsInput').value)||0;
-  if(v<=0){toast('Введите число');return;}
-  stars=Math.max(0,stars-v);render();save();toast('−'+v+' ⭐ забрано');
-}
-function adminToggleBan(){
-  banned=!banned;
-  localStorage.setItem('banned',banned?'1':'0');
-  document.getElementById('adminBanBtn').textContent=banned?'Разбанить':'Бан';
-  updateChance();
-  toast(banned?'Пользователь забанен':'Бан снят');
-}
-function adminClearInv(){inventory=[];render();save();toast('Инвентарь очищен');}
-function adminResetStats(){stats={upgrades:0,wins:0,loses:0,earned:0};render();save();toast('Статистика сброшена');}
 
 render();
 initProfile();
