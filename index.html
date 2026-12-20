@@ -25,7 +25,7 @@
     .btn.green { background:#16a34a; }
     .btn.back { background:#374151; margin-bottom:16px; }
     .btn.stars { background:#fbbf24; color:#000; }
-    .hidden { display:none; }
+    .hidden { display:none !important; }
     .balance-row { display:flex; justify-content:space-around; margin-bottom:14px; gap:12px; }
     .balance-item { flex:1; background:#2a3344; border-radius:12px; padding:12px; }
     .balance-item .label { font-size:12px; color:#9aa3b2; margin-bottom:4px; }
@@ -52,14 +52,60 @@
     .game-card .icon { font-size:48px; margin-bottom:8px; }
     .game-card h3 { font-size:18px; margin-bottom:4px; }
     .game-card p { color:#9aa3b2; font-size:14px; }
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:10; display:flex; align-items:center; justify-content:center; }
-    .modal { background:#1b2230; border-radius:20px; padding:24px; width:90%; max-width:320px; position:relative; }
+    
+    /* Модальные окна - скрыты по умолчанию */
+    .modal-overlay { 
+      position:fixed; 
+      inset:0; 
+      background:rgba(0,0,0,.7); 
+      z-index:10; 
+      display:none;
+      align-items:center; 
+      justify-content:center; 
+    }
+    .modal-overlay.active {
+      display:flex;
+    }
+    .modal { 
+      background:#1b2230; 
+      border-radius:20px; 
+      padding:24px; 
+      width:90%; 
+      max-width:320px; 
+      position:relative; 
+    }
     .modal h3 { margin-bottom:16px; font-size:20px; }
-    .modal input { width:100%; padding:14px; border-radius:12px; border:2px solid #2a3344; background:#0f1420; color:#fff; font-size:18px; margin-bottom:12px; text-align:center; }
+    .modal input { 
+      width:100%; 
+      padding:14px; 
+      border-radius:12px; 
+      border:2px solid #2a3344; 
+      background:#0f1420; 
+      color:#fff; 
+      font-size:18px; 
+      margin-bottom:12px; 
+      text-align:center; 
+    }
     .modal input:focus { outline:none; border-color:#fbbf24; }
     .modal .btn { margin-top:8px; }
-    .modal .close { position:absolute; top:12px; right:12px; background:none; border:none; color:#9aa3b2; font-size:24px; cursor:pointer; }
-    .exchange-info { background:#2a3344; border-radius:12px; padding:12px; margin-bottom:16px; font-size:14px; color:#9aa3b2; }
+    .modal .close { 
+      position:absolute; 
+      top:12px; 
+      right:12px; 
+      background:none; 
+      border:none; 
+      color:#9aa3b2; 
+      font-size:24px; 
+      cursor:pointer; 
+    }
+    .exchange-info { 
+      background:#2a3344; 
+      border-radius:12px; 
+      padding:12px; 
+      margin-bottom:16px; 
+      font-size:14px; 
+      color:#9aa3b2; 
+    }
     .exchange-info b { color:#fbbf24; }
   </style>
 </head>
@@ -128,7 +174,8 @@
     </div>
   </div>
 
-  <div id="starsModal" class="modal-overlay hidden">
+  <!-- Модальное окно пополнения звёзд -->
+  <div id="starsModal" class="modal-overlay">
     <div class="modal">
       <button class="close" onclick="closeStarsModal()">✕</button>
       <h3>⭐ Пополнить звёзды</h3>
@@ -141,7 +188,8 @@
     </div>
   </div>
 
-  <div id="exchangeModal" class="modal-overlay hidden">
+  <!-- Модальное окно обмена -->
+  <div id="exchangeModal" class="modal-overlay">
     <div class="modal">
       <button class="close" onclick="closeExchangeModal()">✕</button>
       <h3>💱 Обмен звёзд на монеты</h3>
@@ -234,8 +282,14 @@
     function goHome(){ show('home'); }
     function startClicker(){ show('clicker'); render(); }
 
-    function openStarsModal(){ document.getElementById('starsModal').classList.remove('hidden'); document.getElementById('starsInput').value=''; }
-    function closeStarsModal(){ document.getElementById('starsModal').classList.add('hidden'); }
+    // Модальные окна
+    function openStarsModal(){ 
+      document.getElementById('starsModal').classList.add('active'); 
+      document.getElementById('starsInput').value=''; 
+    }
+    function closeStarsModal(){ 
+      document.getElementById('starsModal').classList.remove('active'); 
+    }
     function addStarsFromInput(){
       const val = parseInt(document.getElementById('starsInput').value);
       if(!val || val<1){ toast('Введите число!'); return; }
@@ -243,11 +297,13 @@
     }
 
     function openExchangeModal(){ 
-      document.getElementById('exchangeModal').classList.remove('hidden'); 
+      document.getElementById('exchangeModal').classList.add('active'); 
       document.getElementById('exchangeStars').textContent = stars;
       document.getElementById('exchangeInput').value=''; 
     }
-    function closeExchangeModal(){ document.getElementById('exchangeModal').classList.add('hidden'); }
+    function closeExchangeModal(){ 
+      document.getElementById('exchangeModal').classList.remove('active'); 
+    }
     function exchangeStars(){
       const val = parseInt(document.getElementById('exchangeInput').value);
       if(!val || val<1){ toast('Введите число!'); return; }
