@@ -36,8 +36,11 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .wheel-inner{position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle,#1a1d35 0%,#0f1225 100%);border:2px solid #2a2f4d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;}
 .wheel-inner .plus{font-size:28px;color:#8b90a8;margin-bottom:4px;}
 .wheel-inner .txt{font-size:13px;color:#8b90a8;font-weight:600;text-align:center;}
+
+/* Стрелка теперь смотрит ВВЕРХ (0deg) и торчит из центра к верху */
 .arrow-wrap{position:absolute;top:50%;left:50%;width:0;height:0;z-index:3;transition:transform 3s cubic-bezier(.17,.67,.12,.99);}
-.arrow{position:absolute;top:-130px;left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:22px solid #f5c542;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}
+.arrow{position:absolute;top:-130px;left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:22px solid #f5c542;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}
+
 .chance{text-align:center;font-size:15px;color:#8b90a8;margin-bottom:14px;}
 .chance b{color:#fff;font-size:22px;}
 
@@ -148,7 +151,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
     <div class="info">Введите количество звёзд для пополнения баланса</div>
     <input type="number" id="starsInput" placeholder="Количество звёзд" min="1">
     <button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200;" onclick="addStarsFromInput()">Пополнить</button>
-    <button class="btn gray" onclick="closeStarsModal()">Отмена</button>
+    <button class="btn" onclick="closeStarsModal()">Отмена</button>
   </div>
 </div>
 
@@ -168,7 +171,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
     <input type="number" id="extraInput" placeholder="Сколько ⭐ добавить" min="0" oninput="updateExtraPreview()">
     <div class="extra-preview" id="extraPreview" style="display:none;"></div>
     <button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200;" onclick="addExtra()">Добавить</button>
-    <button class="btn gray" onclick="closeExtraModal()">Отмена</button>
+    <button class="btn" onclick="closeExtraModal()">Отмена</button>
   </div>
 </div>
 
@@ -194,9 +197,7 @@ let bet=null, target=null, mult=2, extra=0;
 let arrowAngle=0, spinning=false;
 
 function save(){localStorage.setItem('stars',stars);}
-function render(){
-  document.getElementById('hdrStars2').textContent=stars;
-}
+function render(){document.getElementById('hdrStars2').textContent=stars;}
 
 function setMult(m){
   mult=m;
@@ -204,16 +205,18 @@ function setMult(m){
   updateChance();
 }
 
+// ЕДИНЫЙ расчёт шанса — используется и на экране, и в doUpgrade()
+function calcChance(){
+  if(!bet||!target||!mult)return 0;
+  const totalBet=bet.price+extra;
+  return Math.min(95,Math.max(1,(totalBet*mult/target.price)*100));
+}
+
 function updateChance(){
-  let chance=0;
-  if(bet&&target&&mult){
-    const totalBet=bet.price+extra;
-    chance=Math.min(95,Math.max(1,(totalBet*mult/target.price)*100));
-  }
+  const chance=calcChance();
   document.getElementById('chanceVal').textContent=Math.floor(chance);
-  const w=document.getElementById('wheel');
-  w.style.setProperty('--winDeg',(chance*3.6)+'deg');
-  
+  document.getElementById('wheel').style.setProperty('--winDeg',(chance*3.6)+'deg');
+
   const totalBet=bet?bet.price+extra:0;
   const subText=(bet&&target&&mult)?`${totalBet} ⭐ → ${target.price} ⭐ (${Math.floor(chance)}%)`:'выберите подарок';
   document.getElementById('upgradeSub').textContent=subText;
@@ -233,6 +236,7 @@ function openGiftModal(kind){
   document.getElementById('giftModal').classList.add('active');
 }
 function closeGiftModal(){document.getElementById('giftModal').classList.remove('active');}
+
 function pickGift(g){
   if(window._giftKind==='bet'){
     bet=g;
@@ -242,6 +246,7 @@ function pickGift(g){
     document.getElementById('targetBox').innerHTML=`<span class="pic">${g.pic}</span><div><div class="nm">${g.name}</div><div class="pr">${g.price} ⭐</div></div>`;
     document.getElementById('wheelTxt').textContent=g.name;
   }
+  extra=0; // сбрасываем доплату при смене подарка
   closeGiftModal();
   updateChance();
 }
@@ -286,47 +291,58 @@ function doUpgrade(){
   if(spinning||!bet||!target||!mult)return;
   const totalBet=bet.price+extra;
   if(stars<totalBet){toast('Мало звёзд!');tg.HapticFeedback.notificationOccurred('error');return;}
-  
-  const chance=(totalBet*mult/target.price)*100;
+
+  const chance=calcChance();                    // тот же шанс, что на экране
   const win=Math.random()*100<chance;
-  
+
   stars-=totalBet;
   render();save();
   spinning=true;
-  
+
   const aw=document.getElementById('arrowWrap');
   const winDeg=chance*3.6;
-  
+
+  // targetAngle: 0° = верх (12 часов), по часовой.
+  // Зелёный сектор: [0, winDeg), красный: [winDeg, 360)
   let targetAngle;
   if(win){
-    // Зелёный сектор: от 0° до winDeg (по часовой от верха)
-    targetAngle=Math.random()*winDeg*0.8+winDeg*0.1;
+    targetAngle=winDeg*(0.15+Math.random()*0.7);          // середина зелёного
   } else {
-    // Красный сектор: от winDeg до 360°
-    targetAngle=winDeg+Math.random()*(360-winDeg)*0.8+(360-winDeg)*0.1;
+    targetAngle=winDeg+(360-winDeg)*(0.15+Math.random()*0.7); // середина красного
   }
-  
-  // Стрелка изначально смотрит вниз (180°)
-  // Чтобы указать на угол targetAngle, нужно повернуть на (targetAngle - 180)
-  arrowAngle+=360*5+(targetAngle-180);
-  
+
+  // Нормализуем базовый угол и прибавляем 5 оборотов.
+  // Стрелка теперь смотрит вверх (0°), поэтому rotate(targetAngle) = точно в точку.
+  const base=(arrowAngle%360+360)%360;
+  const delta=((targetAngle-base)%360+360)%360;
+  arrowAngle+=delta+360*5;
+
   aw.style.transform=`rotate(${arrowAngle}deg)`;
-  
-  const done=()=>{
-    aw.removeEventListener('transitionend',done);
+
+  let finished=false;
+  const finish=()=>{
+    if(finished)return;
+    finished=true;
+    aw.removeEventListener('transitionend',finish);
+    clearTimeout(safety);
     spinning=false;
+
     if(win){
       stars+=target.price;
+      extra=0;
       render();save();
       toast('🎉 Улучшение! +'+target.price+' ⭐');
       tg.HapticFeedback.notificationOccurred('success');
     } else {
+      extra=0;
       toast('💥 Не повезло');
       tg.HapticFeedback.notificationOccurred('error');
     }
     updateChance();
   };
-  aw.addEventListener('transitionend',done);
+
+  const safety=setTimeout(finish,3200);
+  aw.addEventListener('transitionend',finish);
   tg.HapticFeedback.impactOccurred('medium');
 }
 
