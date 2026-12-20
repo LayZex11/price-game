@@ -8,85 +8,70 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}
-body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0c0e1d;color:#fff;min-height:100vh;padding:120px 14px 110px;position:relative;}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0c0e1d;color:#fff;min-height:100vh;padding:118px 14px 104px;position:relative;}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,#1b2150 0%,#0c0e1d 55%);z-index:-1;}
-
-/* ШАПКА */
-.hdr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px 12px;background:linear-gradient(180deg,#0c0e1d 70%,rgba(12,14,29,0));z-index:5;}
-.logo{font-weight:900;font-size:20px;letter-spacing:.3px;color:#fff;display:flex;align-items:baseline;gap:0;}
+.hdr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px;background:linear-gradient(180deg,#0c0e1d 70%,rgba(12,14,29,0));z-index:5;}
+.logo{font-weight:900;font-size:20px;color:#fff;}
 .logo .up{color:#f5c542;}
 .logo .arr{font-size:10px;color:#f59e0b;margin-left:2px;}
 .hbal{display:flex;align-items:center;gap:5px;font-weight:700;font-size:15px;margin-left:4px;}
 .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;}
-.spill{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:7px 11px;font-weight:700;font-size:14px;cursor:pointer;}
-.spill .st{color:#fbbf24;}
-.spill .ch{color:#8b90a8;font-size:10px;}
 .topup{margin-left:auto;background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;border:none;border-radius:99px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;}
 .topup:active{transform:scale(.96);}
-
-/* КАРТОЧКИ */
-.card{background:#171a30;border:1px solid rgba(255,255,255,.06);border-radius:22px;padding:22px 18px;box-shadow:0 12px 30px rgba(0,0,0,.4);}
-.btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;margin-top:10px;background:linear-gradient(135deg,#8b7cf6,#5b8def);}
+.live-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;}
+.live-tag{font-size:11px;font-weight:700;color:#a855f7;display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.live-tag .ldot{width:7px;height:7px;border-radius:50%;background:#a855f7;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.live-card{flex-shrink:0;background:linear-gradient(135deg,#2a2150,#1a2350);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:8px;}
+.live-card .av{font-size:22px;}
+.live-card .val{font-size:14px;font-weight:700;color:#fbbf24;}
+.live-card .mult{font-size:11px;color:#8b90a8;}
+.icons-row{display:flex;justify-content:space-between;margin-bottom:10px;}
+.ico{font-size:22px;cursor:pointer;opacity:.7;}
+.wheel-wrap{position:relative;width:280px;height:280px;margin:0 auto 14px;}
+.wheel{width:100%;height:100%;border-radius:50%;position:relative;transition:transform 4s cubic-bezier(.17,.67,.12,.99);background:repeating-conic-gradient(#3a3f63 0 1.5deg,transparent 1.5deg 9deg);}
+.wheel::after{content:"";position:absolute;inset:8px;border-radius:50%;background:conic-gradient(from 0deg,var(--win,#16a34a) 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);box-shadow:inset 0 0 30px rgba(0,0,0,.6);}
+.wheel-inner{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,#1a1d35 0%,#0f1225 100%);border:2px solid #2a2f4d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;}
+.wheel-inner .plus{font-size:30px;color:#8b90a8;margin-bottom:6px;}
+.wheel-inner .txt{font-size:14px;color:#8b90a8;font-weight:600;}
+.arrow{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:22px solid #f5c542;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));z-index:3;}
+.chance{text-align:center;font-size:15px;color:#8b90a8;margin-bottom:14px;}
+.chance b{color:#fff;font-size:22px;}
+.gifts-row{display:flex;gap:8px;margin-bottom:12px;align-items:stretch;}
+.gift-box{flex:1;background:#171a30;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;cursor:pointer;}
+.gift-box .lbl{font-size:11px;color:#8b90a8;margin-bottom:8px;}
+.gift-box .body{display:flex;align-items:center;gap:8px;}
+.gift-box .pic{font-size:28px;}
+.gift-box .nm{font-size:13px;font-weight:700;}
+.gift-box .pr{font-size:11px;color:#fbbf24;}
+.gift-box .empty{font-size:12px;color:#8b90a8;}
+.arrow-between{display:flex;align-items:center;font-size:18px;color:#8b90a8;}
+.mult-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.mult-btn{background:#2a2f4d;border:none;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:700;color:#fff;cursor:pointer;}
+.mult-btn:active{transform:scale(.95);}
+.mult-btn.active{background:linear-gradient(135deg,#8b7cf6,#5b8def);}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:10px;background:#171a30;border:1px solid rgba(255,255,255,.08);}
 .btn:active{transform:scale(.97);}
-.btn.gold{background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200;}
-.btn.gray{background:#2a2f4d;color:#c2c7dd;}
-.btn.red{background:#dc2626;}
-.btn.pur{background:#7c3aed;}
-.hidden{display:none!important;}
-
-/* БАННЕР HOME */
-.banner{position:relative;overflow:hidden;border-radius:24px;padding:24px 20px;background:linear-gradient(135deg,#232a63,#3a1d5e);border:1px solid rgba(255,255,255,.08);margin-bottom:14px;}
-.banner .lights{position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#f5c542 0 10px,transparent 10px 22px,#4ade80 22px 32px,transparent 32px 44px,#5b8def 44px 54px,transparent 54px 66px,#ef4444 66px 76px,transparent 76px 88px);opacity:.8;}
-.banner h2{font-size:28px;font-weight:900;line-height:1.05;text-shadow:0 2px 0 #1b2150;}
-.banner h2 span{color:#f5c542;}
-.banner p{color:#c9cef0;margin:8px 0 16px;font-size:14px;}
-.banner .big{position:absolute;right:10px;bottom:-6px;font-size:110px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));}
-.banner .btn{display:inline-block;width:auto;padding:13px 24px;border-radius:99px;}
-
-/* СЕТКА ИГР */
-.sec{font-size:22px;font-weight:800;margin:18px 4px 12px;}
-.game-card{position:relative;border-radius:20px;overflow:hidden;padding:22px 18px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(160deg,#2a2150,#1a2350);border:1px solid rgba(255,255,255,.08);cursor:pointer;margin-bottom:14px;}
-.game-card:active{transform:scale(.98);}
-.game-card .play{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;}
-.game-card .icon{position:absolute;top:14px;right:18px;font-size:64px;}
-.game-card h3{font-size:22px;font-weight:900;}
-
-/* КЛИКЕР */
-.brow{display:flex;gap:12px;margin-bottom:14px;}
-.bitem{flex:1;background:#22264a;border-radius:14px;padding:12px;text-align:center;}
-.bitem .lab{font-size:11px;color:#8b90a8;margin-bottom:4px;}
-.bitem .val{font-size:24px;font-weight:800;}
-.bitem .val.c{color:#5b8def;}
-.bitem .val.s{color:#fbbf24;}
-.per{color:#8b90a8;margin-bottom:12px;text-align:center;}
-.stage{text-align:center;font-weight:800;font-size:17px;margin-bottom:8px;}
-.hw{position:relative;width:210px;height:210px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;}
-.glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,var(--glow,#6b7280) 0%,transparent 70%);opacity:.55;filter:blur(8px);}
-.ham{position:relative;font-size:120px;line-height:1;cursor:pointer;user-select:none;touch-action:manipulation;transform:none!important;transition:none!important;}
-.ham:active,.ham:focus{transform:none!important;}
-.acc{position:absolute;top:-6px;right:-2px;font-size:46px;text-shadow:0 2px 8px rgba(0,0,0,.5);}
-.prog{height:10px;background:#22264a;border-radius:99px;overflow:hidden;margin:6px 0 4px;}
-.prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5b8def,#a855f7);}
-.plbl{font-size:12px;color:#8b90a8;margin-bottom:14px;text-align:center;}
-.admin{margin-top:14px;border:1px dashed #f5c542;border-radius:14px;padding:12px;}
-.admin h3{color:#fbbf24;font-size:13px;margin-bottom:8px;}
-.admin .row{display:flex;gap:8px;}
-.admin .btn{font-size:12px;padding:10px;margin-top:8px;}
-
-/* НИЖНИЙ БАР */
+.btn.upgrade{background:linear-gradient(135deg,#8b7cf6,#5b8def);font-size:17px;padding:18px;}
+.btn.upgrade:disabled{opacity:.5;}
+.btn .sub{font-size:12px;color:rgba(255,255,255,.7);font-weight:400;}
 .bottom{position:fixed;bottom:8px;left:10px;right:10px;display:flex;gap:4px;background:#171a30;border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:6px;z-index:5;}
 .tab{flex:1;text-align:center;padding:11px 0;border-radius:99px;font-weight:700;font-size:14px;color:#8b90a8;cursor:pointer;}
 .tab.on{background:#3a3f63;color:#fff;}
-
-/* МОДАЛКИ */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;display:none;align-items:center;justify-content:center;padding:20px;}
 .ov.active{display:flex;}
-.mod{background:#171a30;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:24px;width:100%;max-width:340px;position:relative;}
+.mod{background:#171a30;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:24px;width:100%;max-width:340px;position:relative;max-height:80vh;overflow-y:auto;}
 .mod h3{margin-bottom:14px;font-size:19px;}
 .mod input{width:100%;padding:14px;border-radius:12px;border:2px solid #22264a;background:#0c0e1d;color:#fff;font-size:18px;margin-bottom:12px;text-align:center;}
 .mod input:focus{outline:none;border-color:#fbbf24;}
 .mod .btn{margin-top:8px;}
 .mod .x{position:absolute;top:12px;right:14px;background:none;border:none;color:#8b90a8;font-size:22px;cursor:pointer;}
+.glist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.gitem{background:#22264a;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.gitem:active{transform:scale(.98);}
+.gitem .pic{font-size:26px;}
+.gitem .nm{font-weight:700;}
+.gitem .pr{margin-left:auto;color:#fbbf24;font-weight:700;}
 .info{background:#22264a;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px;color:#8b90a8;}
 .info b{color:#fbbf24;}
 .toast{position:fixed;left:50%;top:100px;transform:translateX(-50%) scale(.8);background:#171a30;border:1px solid #f5c542;color:#fbbf24;padding:14px 22px;border-radius:16px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:30;}
@@ -97,60 +82,52 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 
 <div class="hdr">
   <div class="logo">Flesh<span class="up">UP</span><span class="arr">↗</span></div>
-  <div class="hbal"><span class="dot"></span><span id="hdrCoins">0</span></div>
-  <div class="spill" onclick="openStarsModal()"><span class="st">⭐</span><span id="hdrStars">0</span><span class="ch">▾</span></div>
+  <div class="hbal"><span class="dot"></span><span id="hdrStars">0</span> ⭐</div>
   <button class="topup" onclick="openStarsModal()">Пополнить</button>
 </div>
 
-<div id="home">
-  <div class="banner">
-    <div class="lights"></div>
-    <h2>ДОБРО<br>ПОЖАЛОВАТЬ</h2>
-    <p>Прокачивай хомяка и зарабатывай ⭐</p>
-    <button class="btn" onclick="showGames()">К игре ›</button>
-    <div class="big">🐹</div>
+<div class="live-row">
+  <div class="live-tag"><span class="ldot"></span>LIVE</div>
+  <div class="live-card"><span class="av">🧸</span><div><div class="val">551 ⭐</div><div class="mult">×2</div></div></div>
+  <div class="live-card"><span class="av">🎁</span><div><div class="val">960 ⭐</div><div class="mult">×3</div></div></div>
+  <div class="live-card"><span class="av">🌹</span><div><div class="val">2150 ⭐</div><div class="mult">×5</div></div></div>
+</div>
+
+<div class="icons-row">
+  <div class="icons-left"><span class="ico">⚡</span><span class="ico">⚔️</span></div>
+  <div class="icons-right"><span class="ico">ℹ️</span><span class="ico">🛡️</span></div>
+</div>
+
+<div class="wheel-wrap">
+  <div class="wheel" id="wheel"><div class="wheel-inner"><div class="plus">+</div><div class="txt" id="wheelTxt">Выберите цель</div></div></div>
+  <div class="arrow"></div>
+</div>
+
+<div class="chance">Шанс улучшения <b id="chanceVal">0</b> %</div>
+
+<div class="gifts-row">
+  <div class="gift-box" onclick="openGiftModal('bet')">
+    <div class="lbl">Ваш подарок</div>
+    <div class="body" id="betBox"><span class="pic">➕</span><span class="empty">Выбрать подарок</span></div>
+  </div>
+  <div class="arrow-between">→</div>
+  <div class="gift-box" onclick="openGiftModal('target')">
+    <div class="lbl">Хочу получить</div>
+    <div class="body" id="targetBox"><span class="pic">➕</span><span class="empty">Выбрать цель</span></div>
   </div>
 </div>
 
-<div id="games-menu" class="hidden">
-  <div class="sec">Игры</div>
-  <div class="game-card" onclick="startClicker()">
-    <div class="play"><span class="dot"></span> Тапалка</div>
-    <div class="icon">🐹</div>
-    <h3>Хомяк-кликер</h3>
-  </div>
+<div class="mult-row">
+  <button class="mult-btn" data-m="2" onclick="setMult(2)">×2</button>
+  <button class="mult-btn" data-m="3" onclick="setMult(3)">×3</button>
+  <button class="mult-btn" data-m="4" onclick="setMult(4)">×4</button>
+  <button class="mult-btn" data-m="5" onclick="setMult(5)">×5</button>
+  <button class="mult-btn" data-m="10" onclick="setMult(10)">×10</button>
 </div>
 
-<div id="clicker" class="hidden">
-  <div class="card">
-    <div class="brow">
-      <div class="bitem"><div class="lab">Монеты</div><div class="val c"><span id="coins">0</span> 🪙</div></div>
-      <div class="bitem"><div class="lab">Звёзды</div><div class="val s"><span id="stars">0</span> ⭐</div></div>
-    </div>
-    <div class="per">+<span id="power">1</span> за тап</div>
-    <div class="stage" id="stageName">🐹 Малыш-хомяк</div>
-    <div class="hw">
-      <div class="glow" id="glow"></div>
-      <div class="ham" id="hamster" onclick="tap()">🐹</div>
-      <div class="acc" id="acc"></div>
-    </div>
-    <div class="prog"><i id="progBar"></i></div>
-    <div class="plbl" id="progLbl"></div>
-    <button class="btn gold" onclick="buyUpgrade()">⚡ Улучшить (<span id="upCost">50</span>)</button>
-    <button class="btn" onclick="openExchangeModal()">💱 Обменять ⭐ на 🪙</button>
-    <div class="admin hidden" id="adminBox">
-      <h3>🛠 Админ-панель (ID: <span id="myId"></span>)</h3>
-      <div class="row">
-        <button class="btn gold" onclick="addCoins(10000)">+10 000 🪙</button>
-        <button class="btn pur" onclick="maxLevel()">Макс ур.</button>
-      </div>
-      <div class="row">
-        <button class="btn" onclick="addStars(100)">+100 ⭐</button>
-        <button class="btn red" onclick="resetAll()">🗑 Сброс</button>
-      </div>
-    </div>
-  </div>
-</div>
+<button class="btn" onclick="openExtraModal()">➕ Добавить сумму с баланса</button>
+
+<button class="btn upgrade" id="upgradeBtn" onclick="doUpgrade()">⬆ Улучшить<div class="sub" id="upgradeSub">выберите подарок</div></button>
 
 <div class="bottom">
   <div class="tab on">Игры</div>
@@ -165,19 +142,27 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
     <h3>⭐ Пополнить звёзды</h3>
     <div class="info">Введите количество звёзд для пополнения баланса</div>
     <input type="number" id="starsInput" placeholder="Количество звёзд" min="1">
-    <button class="btn gold" onclick="addStarsFromInput()">Пополнить</button>
+    <button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200;" onclick="addStarsFromInput()">Пополнить</button>
     <button class="btn gray" onclick="closeStarsModal()">Отмена</button>
   </div>
 </div>
 
-<div id="exchangeModal" class="ov">
+<div id="giftModal" class="ov">
   <div class="mod">
-    <button class="x" onclick="closeExchangeModal()">✕</button>
-    <h3>💱 Обмен звёзд на монеты</h3>
-    <div class="info">Курс: <b>1 ⭐ = 1000 🪙</b><br>У вас: <b id="exchangeStars">0</b> ⭐</div>
-    <input type="number" id="exchangeInput" placeholder="Сколько ⭐ обменять" min="1">
-    <button class="btn gold" onclick="exchangeStars()">Обменять</button>
-    <button class="btn gray" onclick="closeExchangeModal()">Отмена</button>
+    <button class="x" onclick="closeGiftModal()">✕</button>
+    <h3 id="giftModalTitle">Выберите подарок</h3>
+    <div class="glist" id="giftList"></div>
+  </div>
+</div>
+
+<div id="extraModal" class="ov">
+  <div class="mod">
+    <button class="x" onclick="closeExtraModal()">✕</button>
+    <h3>➕ Доплата звёздами</h3>
+    <div class="info">Добавьте звёзды к ставке, чтобы поднять цель</div>
+    <input type="number" id="extraInput" placeholder="Сколько ⭐ добавить" min="0">
+    <button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200;" onclick="addExtra()">Добавить</button>
+    <button class="btn gray" onclick="closeExtraModal()">Отмена</button>
   </div>
 </div>
 
@@ -186,66 +171,103 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
 const ADMIN_IDS=[5065391607];
-const STAGES=[
-{at:0,name:"🐹 Малыш-хомяк",acc:"",color:"#6b7280"},
-{at:2,name:"😎 Крутой хомяк",acc:"🕶️",color:"#5b8def"},
-{at:4,name:"👑 Хомяк-босс",acc:"👑",color:"#f5c542"},
-{at:6,name:"⚡ Хомяк-молния",acc:"⚡",color:"#eab308"},
-{at:8,name:"🚀 Хомяк-гонщик",acc:"🚀",color:"#ef4444"},
-{at:10,name:"💎 Хомяк-миллионер",acc:"💎",color:"#06b6d4"},
-{at:12,name:"🔥 Хомяк-дракон",acc:"🔥",color:"#f97316"},
-{at:15,name:"🐉 ЛЕГЕНДА",acc:"🐉",color:"#a855f7"}];
-let coins=parseInt(localStorage.getItem('coins')||0);
+
+const GIFTS=[
+{pic:"🧸",name:"Мишка",price:50},
+{pic:"🌹",name:"Роза",price:100},
+{pic:"🎁",name:"Подарок",price:200},
+{pic:"🎧",name:"Наушники",price:500},
+{pic:"🚗",name:"Машина",price:2000},
+{pic:"💎",name:"Алмаз",price:5000},
+{pic:"🏆",name:"Кубок",price:10000},
+{pic:"👑",name:"Корона",price:25000}
+];
+
 let stars=parseInt(localStorage.getItem('stars')||0);
-let level=parseInt(localStorage.getItem('level')||0);
-let upCost=parseInt(localStorage.getItem('upCost')||50);
-let power=1+level;
-if(!localStorage.getItem('level')&&localStorage.getItem('power')){level=Math.max(0,parseInt(localStorage.getItem('power'))-1);localStorage.setItem('level',level);power=1+level;}
-function save(){localStorage.setItem('coins',coins);localStorage.setItem('stars',stars);localStorage.setItem('level',level);localStorage.setItem('upCost',upCost);}
-function stageOf(lv){let s=STAGES[0];for(const x of STAGES){if(lv>=x.at)s=x;}return s;}
-function nextAt(lv){for(const x of STAGES){if(x.at>lv)return x.at;}return null;}
-function render(){
-  document.getElementById('coins').textContent=coins;
-  document.getElementById('stars').textContent=stars;
-  document.getElementById('hdrCoins').textContent=coins;
-  document.getElementById('hdrStars').textContent=stars;
-  document.getElementById('power').textContent=power;
-  document.getElementById('upCost').textContent=upCost;
-  const st=stageOf(level);
-  document.getElementById('stageName').textContent=st.name;
-  document.getElementById('acc').textContent=st.acc;
-  document.getElementById('glow').style.setProperty('--glow',st.color);
-  document.getElementById('hamster').style.fontSize=Math.min(120+level*6,200)+'px';
-  const nx=nextAt(level);const bar=document.getElementById('progBar');const lbl=document.getElementById('progLbl');
-  if(nx===null){bar.style.width='100%';lbl.textContent='Максимальная эволюция! 🏆';}
-  else{const prev=stageOf(level).at;bar.style.width=Math.round((level-prev)/(nx-prev)*100)+'%';lbl.textContent=`До эволюции: ${level-prev} / ${nx-prev}`;}
+let bet=null, target=null, mult=0, extra=0;
+let wheelAngle=0, spinning=false;
+
+function save(){localStorage.setItem('stars',stars);}
+function render(){document.getElementById('hdrStars').textContent=stars;}
+
+function setMult(m){
+  mult=m;
+  document.querySelectorAll('.mult-btn').forEach(b=>b.classList.toggle('active',+b.dataset.m===m));
+  updateChance();
 }
-function tap(){coins+=power;render();save();tg.HapticFeedback.impactOccurred('light');}
-function buyUpgrade(){
-  if(coins<upCost){tg.HapticFeedback.notificationOccurred('error');toast('Мало монет!');return;}
-  const b=stageOf(level);coins-=upCost;level+=1;power=1+level;upCost=Math.round(upCost*1.6);
-  const a=stageOf(level);render();save();
-  if(a!==b){toast('🎉 Эволюция! '+a.name);tg.HapticFeedback.notificationOccurred('success');}else tg.HapticFeedback.notificationOccurred('light');
+function updateChance(){
+  let c=0;
+  if(bet&&target){
+    const totalBet=bet.price+extra;
+    if(target.price>=totalBet*mult){ c=Math.max(1,Math.floor(100/mult*0.95)); }
+    else { c=Math.max(1,Math.floor(totalBet*mult/target.price*100*0.95)); }
+  } else if(bet&&mult){ c=Math.max(1,Math.floor(100/mult*0.95)); }
+  document.getElementById('chanceVal').textContent=c;
+  const w=document.getElementById('wheel');
+  w.style.setProperty('--winDeg',(c*3.6)+'deg');
+  document.getElementById('upgradeSub').textContent = (bet&&target&&mult) ? (bet.price+extra)+' ⭐ → '+(target.price)+' ⭐' : 'выберите подарок';
+  document.getElementById('upgradeBtn').disabled = !(bet&&target&&mult);
 }
-function addCoins(n){coins+=n;render();save();toast('+'+n+' 🪙');}
-function addStars(n){stars+=n;render();save();toast('+'+n+' ⭐');}
-function maxLevel(){level=15;power=16;coins+=100000;render();save();toast('🐉 Легенда!');}
-function resetAll(){coins=0;stars=0;level=0;upCost=50;power=1;render();save();toast('🗑 Сброшено');}
-const myId=tg.initDataUnsafe?.user?.id||0;
-document.getElementById('myId').textContent=myId;
-if(myId&&ADMIN_IDS.includes(myId))document.getElementById('adminBox').classList.remove('hidden');
-function hideAll(){['home','games-menu','clicker'].forEach(id=>document.getElementById(id).classList.add('hidden'));}
-function show(id){hideAll();document.getElementById(id).classList.remove('hidden');}
-function showGames(){show('games-menu');}
-function startClicker(){show('clicker');render();}
+
+function openGiftModal(kind){
+  window._giftKind=kind;
+  document.getElementById('giftModalTitle').textContent = kind==='bet'?'Ваш подарок':'Хочу получить';
+  const list=document.getElementById('giftList'); list.innerHTML='';
+  GIFTS.forEach(g=>{
+    const d=document.createElement('div');d.className='gitem';
+    d.innerHTML=`<span class="pic">${g.pic}</span><span class="nm">${g.name}</span><span class="pr">${g.price} ⭐</span>`;
+    d.onclick=()=>pickGift(g);
+    list.appendChild(d);
+  });
+  document.getElementById('giftModal').classList.add('active');
+}
+function closeGiftModal(){document.getElementById('giftModal').classList.remove('active');}
+function pickGift(g){
+  if(window._giftKind==='bet'){bet=g;document.getElementById('betBox').innerHTML=`<span class="pic">${g.pic}</span><div><div class="nm">${g.name}</div><div class="pr">${g.price} ⭐</div></div>`;}
+  else{target=g;document.getElementById('targetBox').innerHTML=`<span class="pic">${g.pic}</span><div><div class="nm">${g.name}</div><div class="pr">${g.price} ⭐</div></div>`;document.getElementById('wheelTxt').textContent=g.name;}
+  closeGiftModal();updateChance();
+}
+
+function openExtraModal(){document.getElementById('extraModal').classList.add('active');document.getElementById('extraInput').value='';}
+function closeExtraModal(){document.getElementById('extraModal').classList.remove('active');}
+function addExtra(){const v=parseInt(document.getElementById('extraInput').value)||0;if(v<0)return;extra=v;closeExtraModal();updateChance();}
+
 function openStarsModal(){document.getElementById('starsModal').classList.add('active');document.getElementById('starsInput').value='';}
 function closeStarsModal(){document.getElementById('starsModal').classList.remove('active');}
 function addStarsFromInput(){const v=parseInt(document.getElementById('starsInput').value);if(!v||v<1){toast('Введите число!');return;}stars+=v;render();save();closeStarsModal();toast('+'+v+' ⭐');}
-function openExchangeModal(){document.getElementById('exchangeModal').classList.add('active');document.getElementById('exchangeStars').textContent=stars;document.getElementById('exchangeInput').value='';}
-function closeExchangeModal(){document.getElementById('exchangeModal').classList.remove('active');}
-function exchangeStars(){const v=parseInt(document.getElementById('exchangeInput').value);if(!v||v<1){toast('Введите число!');return;}if(v>stars){toast('Мало звёзд!');return;}stars-=v;coins+=v*1000;render();save();closeExchangeModal();toast('+'+v*1000+' 🪙');}
+
+function doUpgrade(){
+  if(spinning||!bet||!target||!mult)return;
+  const totalBet=bet.price+extra;
+  if(stars<totalBet){toast('Мало звёзд!');tg.HapticFeedback.notificationOccurred('error');return;}
+  const chance=Math.max(1,Math.floor(100/mult*0.95));
+  const win=Math.floor(Math.random()*100)<chance;
+  stars-=totalBet;render();save();
+  spinning=true;
+  const w=document.getElementById('wheel');
+  const winDeg=chance*3.6;
+  // сектор выигрыша расположен внизу (вокруг 180deg). Точка под стрелкой = (180 - R) mod 360
+  let targetAngle;
+  if(win){ targetAngle = 180 - (Math.random()*winDeg) ; } // внутри выигрышного сектора
+  else { targetAngle = 180 + winDeg/2 + Math.random()*(360-winDeg) ; }
+  targetAngle=((targetAngle%360)+360)%360;
+  let R=(180-targetAngle)%360; if(R<0)R+=360;
+  wheelAngle+=360*5+R;
+  w.style.transform=`rotate(${wheelAngle}deg)`;
+  const done=()=>{
+    w.removeEventListener('transitionend',done);
+    spinning=false;
+    if(win){ stars+=target.price; render(); save(); toast('🎉 Улучшение! +'+target.price+' ⭐'); tg.HapticFeedback.notificationOccurred('success'); }
+    else { toast('💥 Не повезло'); tg.HapticFeedback.notificationOccurred('error'); }
+    updateChance();
+  };
+  w.addEventListener('transitionend',done);
+  tg.HapticFeedback.impactOccurred('medium');
+}
+
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);}
-render();
+
+render();updateChance();
 </script>
 </body>
 </html>
