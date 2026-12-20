@@ -22,61 +22,59 @@
     .hidden { display:none; }
     .balance { font-size:42px; font-weight:800; color:#3b82f6; margin-bottom:4px; }
     .per { color:#9aa3b2; margin-bottom:14px; }
-
-    /* хомяк */
     .stage-name { font-weight:700; font-size:18px; margin-bottom:10px; }
     .hamster-wrap { position:relative; width:210px; height:210px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; }
-    .glow { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, var(--glow,#6b7280) 0%, transparent 70%); opacity:.55; filter:blur(6px); transition:background .4s; }
+    .glow { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, var(--glow,#6b7280) 0%, transparent 70%); opacity:.55; filter:blur(6px); }
     .hamster { position:relative; font-size:120px; line-height:1; cursor:pointer; user-select:none; transition:transform .08s, font-size .4s; }
     .hamster:active { transform:scale(.85); }
     .acc { position:absolute; top:-6px; right:-2px; font-size:46px; text-shadow:0 2px 8px rgba(0,0,0,.4); }
     .pop { animation:pop .5s ease; }
     @keyframes pop { 0%{transform:scale(.6)} 50%{transform:scale(1.25)} 100%{transform:scale(1)} }
-
-    /* прогресс до эволюции */
     .prog { height:10px; background:#2a3344; border-radius:99px; overflow:hidden; margin:6px 0 4px; }
     .prog > i { display:block; height:100%; width:0; background:linear-gradient(90deg,#3b82f6,#a855f7); transition:width .3s; }
     .prog-lbl { font-size:12px; color:#9aa3b2; margin-bottom:14px; }
-
-    /* тост эволюции */
     .toast { position:fixed; left:50%; top:18%; transform:translateX(-50%) scale(.8); background:#111827; border:1px solid #f59e0b; color:#fbbf24; padding:14px 22px; border-radius:16px; font-weight:700; opacity:0; pointer-events:none; transition:.3s; z-index:9; }
     .toast.show { opacity:1; transform:translateX(-50%) scale(1); }
+    .admin { margin-top:14px; border:1px dashed #f59e0b; border-radius:14px; padding:12px; }
+    .admin h3 { color:#fbbf24; font-size:14px; margin-bottom:8px; }
+    .admin .row { display:flex; gap:8px; }
+    .admin .btn { font-size:13px; padding:10px; margin-top:8px; }
   </style>
 </head>
 <body>
 
-  <!-- ЭКРАН 1: ГЛАВНАЯ -->
   <div id="home">
-    <div class="header">
-      <h1>🐹 PriceGame</h1>
-      <p>Прокачивай хомяка и эволюционируй</p>
-    </div>
+    <div class="header"><h1>🐹 PriceGame</h1><p>Прокачивай хомяка и эволюционируй</p></div>
     <div class="card">
-      <div class="big">🎮</div>
-      <h2>Ready to Play?</h2>
+      <div class="big">🎮</div><h2>Ready to Play?</h2>
       <p class="sub">Тапай хомяка и качай силу</p>
       <button class="btn" onclick="startGame()">Play Now</button>
     </div>
   </div>
 
-  <!-- ЭКРАН 2: КЛИКЕР -->
   <div id="game" class="hidden">
     <div class="card">
       <div class="balance"><span id="coins">0</span> 🪙</div>
       <div class="per">+<span id="power">1</span> за тап</div>
-
       <div class="stage-name" id="stageName">🐹 Малыш-хомяк</div>
       <div class="hamster-wrap">
         <div class="glow" id="glow"></div>
         <div class="hamster" id="hamster" onclick="tap()">🐹</div>
         <div class="acc" id="acc"></div>
       </div>
-
       <div class="prog"><i id="progBar"></i></div>
-      <div class="prog-lbl" id="progLbl">До эволюции: 0 / 2</div>
-
+      <div class="prog-lbl" id="progLbl"></div>
       <button class="btn gold" onclick="buyUpgrade()">⚡ Улучшить (<span id="upCost">50</span>)</button>
       <button class="btn gray" onclick="goHome()">← На главную</button>
+
+      <div class="admin hidden" id="adminBox">
+        <h3>🛠 Админ-панель (ID: <span id="myId"></span>)</h3>
+        <div class="row">
+          <button class="btn" style="background:#16a34a" onclick="addCoins(10000)">+10 000 🪙</button>
+          <button class="btn" style="background:#7c3aed" onclick="maxLevel()">Макс ур.</button>
+        </div>
+        <button class="btn" style="background:#dc2626" onclick="resetAll()">🗑 Сбросить всё</button>
+      </div>
     </div>
   </div>
 
@@ -86,7 +84,9 @@
     const tg = window.Telegram.WebApp;
     tg.ready(); tg.expand();
 
-    // стадии эволюции: от какого уровня, имя, аксессуар, цвет свечения
+    // 👇 ВПИШИ СЮДА СВОЙ TELEGRAM ID (число из @userinfobot)
+    const ADMIN_ID = 000000000;
+
     const STAGES = [
       { at:0,  name:"🐹 Малыш-хомяк",     acc:"",     color:"#6b7280" },
       { at:2,  name:"😎 Крутой хомяк",    acc:"🕶️",   color:"#3b82f6" },
@@ -99,15 +99,18 @@
     ];
 
     let coins  = parseInt(localStorage.getItem('coins')  || 0);
-    let level  = parseInt(localStorage.getItem('level')  || 0);   // = кол-во улучшений
+    let level  = parseInt(localStorage.getItem('level')  || 0);
     let upCost = parseInt(localStorage.getItem('upCost') || 50);
     let power  = 1 + level;
 
-    function save(){
-      localStorage.setItem('coins',  coins);
-      localStorage.setItem('level',  level);
-      localStorage.setItem('upCost', upCost);
+    // МИГРАЦИЯ: если level не был, вычисляем из старого power
+    if (!localStorage.getItem('level') && localStorage.getItem('power')) {
+      level = Math.max(0, parseInt(localStorage.getItem('power')) - 1);
+      localStorage.setItem('level', level);
+      power = 1 + level;
     }
+
+    function save(){ localStorage.setItem('coins',coins); localStorage.setItem('level',level); localStorage.setItem('upCost',upCost); }
     function stageOf(lv){ let s=STAGES[0]; for(const x of STAGES){ if(lv>=x.at) s=x; } return s; }
     function nextAt(lv){ for(const x of STAGES){ if(x.at>lv) return x.at; } return null; }
 
@@ -115,60 +118,37 @@
       document.getElementById('coins').textContent  = coins;
       document.getElementById('power').textContent  = power;
       document.getElementById('upCost').textContent = upCost;
-
       const st = stageOf(level);
       document.getElementById('stageName').textContent = st.name;
       document.getElementById('acc').textContent = st.acc;
       document.getElementById('glow').style.setProperty('--glow', st.color);
-      // хомяк растёт с уровнем (кап 200px)
       document.getElementById('hamster').style.fontSize = Math.min(120 + level*6, 200) + 'px';
-
-      const nx = nextAt(level);
-      const bar = document.getElementById('progBar');
-      const lbl = document.getElementById('progLbl');
-      if(nx === null){ bar.style.width='100%'; lbl.textContent='Максимальная эволюция! 🏆'; }
-      else {
-        const prev = stageOf(level).at;
-        const pct = Math.round((level - prev) / (nx - prev) * 100);
-        bar.style.width = pct + '%';
-        lbl.textContent = `До эволюции: ${level - prev} / ${nx - prev}`;
-      }
+      const nx = nextAt(level); const bar=document.getElementById('progBar'); const lbl=document.getElementById('progLbl');
+      if(nx===null){ bar.style.width='100%'; lbl.textContent='Максимальная эволюция! 🏆'; }
+      else { const prev=stageOf(level).at; bar.style.width=Math.round((level-prev)/(nx-prev)*100)+'%'; lbl.textContent=`До эволюции: ${level-prev} / ${nx-prev}`; }
     }
-
-    function toast(msg){
-      const t = document.getElementById('toast');
-      t.textContent = msg; t.classList.add('show');
-      setTimeout(()=>t.classList.remove('show'), 1600);
-    }
-
-    function show(id){
-      document.getElementById('home').classList.add('hidden');
-      document.getElementById('game').classList.add('hidden');
-      document.getElementById(id).classList.remove('hidden');
-    }
+    function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
+    function show(id){ document.getElementById('home').classList.add('hidden'); document.getElementById('game').classList.add('hidden'); document.getElementById(id).classList.remove('hidden'); }
     function startGame(){ show('game'); render(); }
-    function goHome(){   show('home'); }
-
-    function tap(){
-      coins += power; render(); save();
-      tg.HapticFeedback.impactOccurred('light');
-    }
-
+    function goHome(){ show('home'); }
+    function tap(){ coins+=power; render(); save(); tg.HapticFeedback.impactOccurred('light'); }
     function buyUpgrade(){
-      if (coins < upCost){ tg.HapticFeedback.notificationOccurred('error'); return; }
-      const before = stageOf(level);
-      coins -= upCost; level += 1; power = 1 + level; upCost = Math.round(upCost * 1.6);
-      const after = stageOf(level);
-      render(); save();
-      if (after !== before){
-        const h = document.getElementById('hamster');
-        h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
-        toast('🎉 Эволюция! ' + after.name);
-        tg.HapticFeedback.notificationOccurred('success');
-      } else {
-        tg.HapticFeedback.notificationOccurred('light');
-      }
+      if(coins<upCost){ tg.HapticFeedback.notificationOccurred('error'); return; }
+      const b=stageOf(level); coins-=upCost; level+=1; power=1+level; upCost=Math.round(upCost*1.6);
+      const a=stageOf(level); render(); save();
+      if(a!==b){ const h=document.getElementById('hamster'); h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); toast('🎉 Эволюция! '+a.name); tg.HapticFeedback.notificationOccurred('success'); }
+      else tg.HapticFeedback.notificationOccurred('light');
     }
+
+    // --- админ ---
+    function addCoins(n){ coins+=n; render(); save(); toast('+'+n+' 🪙'); }
+    function maxLevel(){ level=15; power=16; coins+=100000; render(); save(); toast('🐉 Легенда!'); }
+    function resetAll(){ coins=0; level=0; upCost=50; power=1; render(); save(); toast('🗑 Сброшено'); }
+
+    // показать админку только владельцу
+    const myId = tg.initDataUnsafe?.user?.id || 0;
+    document.getElementById('myId').textContent = myId;
+    if (myId && myId === ADMIN_ID) document.getElementById('adminBox').classList.remove('hidden');
 
     render();
   </script>
