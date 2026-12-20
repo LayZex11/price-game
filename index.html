@@ -23,9 +23,9 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .topup:active{transform:scale(.96);}
 
 .wheel-wrap{position:relative;width:280px;height:280px;margin:20px auto 14px;}
-/* Зелёный (шанс) начинается снизу (180°) и идёт по часовой, красный (проигрыш) — сверху */
+/* Зелёный (шанс) от 0° (верх) по часовой вправо, красный — остальное (слева) */
 .wheel{width:100%;height:100%;border-radius:50%;position:relative;
-  background:conic-gradient(from 180deg,#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);
+  background:conic-gradient(from 0deg,#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);
   border:4px solid #2a2f4d;
   box-shadow:0 0 40px rgba(91,141,239,.2),inset 0 0 30px rgba(0,0,0,.5);
 }
@@ -38,9 +38,9 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .wheel-inner .plus{font-size:28px;color:#8b90a8;margin-bottom:4px;}
 .wheel-inner .txt{font-size:13px;color:#8b90a8;font-weight:600;text-align:center;}
 
-/* Стрелка смотрит ВНИЗ (6 часов), при rotate(0) указывает на 180° */
+/* Стрелка смотрит ВВЕРХ (0°) */
 .arrow-wrap{position:absolute;top:50%;left:50%;width:0;height:0;z-index:3;transition:transform 3s cubic-bezier(.17,.67,.12,.99);}
-.arrow{position:absolute;top:-130px;left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:22px solid #f5c542;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}
+.arrow{position:absolute;top:-130px;left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:22px solid #f5c542;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}
 
 .chance{text-align:center;font-size:15px;color:#8b90a8;margin-bottom:14px;}
 .chance b{color:#fff;font-size:22px;}
@@ -305,20 +305,19 @@ function doUpgrade(){
   const aw=document.getElementById('arrowWrap');
   const winDeg=chance*3.6;
 
-  // Зелёный сектор: от 180° (низ) по часовой до 180°+winDeg
-  // Красный: от 180°+winDeg до 180°+360°
+  // Зелёный: от 0° (верх) по часовой вправо до winDeg
+  // Красный: от winDeg до 360°
   let targetAngle;
   if(win){
-    targetAngle=180+winDeg*(0.15+Math.random()*0.7);
+    targetAngle=winDeg*(0.15+Math.random()*0.7);
   } else {
-    targetAngle=180+winDeg+(360-winDeg)*(0.15+Math.random()*0.7);
+    targetAngle=winDeg+(360-winDeg)*(0.15+Math.random()*0.7);
   }
   targetAngle=((targetAngle%360)+360)%360;
 
-  // Стрелка при rotate(0) смотрит вниз (180°), значит поворот = targetAngle - 180
+  // Стрелка смотрит вверх (0°), поэтому rotate(targetAngle) = точно в точку
   const base=((arrowAngle%360)+360)%360;
-  const want=((targetAngle-180)%360+360)%360;
-  const delta=((want-base)%360+360)%360;
+  const delta=((targetAngle-base)%360+360)%360;
   arrowAngle+=delta+360*5;
 
   aw.style.transform=`rotate(${arrowAngle}deg)`;
