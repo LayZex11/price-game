@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PriceGame</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--tg-theme-bg-color,#eef1f7); color:var(--tg-theme-text-color,#0f1420); min-height:100vh; padding:24px 16px; }
+    .header { text-align:center; margin-bottom:22px; }
+    .header h1 { font-size:30px; }
+    .header p { color:#6b7280; margin-top:6px; }
+    .card { background:var(--tg-theme-secondary-bg-color,#fff); border-radius:20px; padding:26px 20px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.06); }
+    .big { font-size:64px; }
+    .card h2 { margin:10px 0 4px; }
+    .sub { color:#6b7280; margin-bottom:16px; }
+    .btn { display:block; width:100%; border:none; border-radius:14px; padding:15px; font-size:17px; font-weight:600; color:#fff; background:#2563eb; cursor:pointer; margin-top:10px; }
+    .btn:active { transform:scale(.97); }
+    .btn.gray { background:#64748b; }
+    .btn.gold { background:#d97706; }
+    .hidden { display:none; }
+    .balance { font-size:40px; font-weight:800; color:#2563eb; margin-bottom:6px; }
+    .per { color:#6b7280; margin-bottom:18px; }
+    .coin { width:190px; height:190px; margin:0 auto 18px; border-radius:50%; background:radial-gradient(circle at 32% 30%,#ffe066,#d97706 70%,#b45309); box-shadow:0 12px 30px rgba(217,119,6,.45); display:flex; align-items:center; justify-content:center; font-size:90px; cursor:pointer; user-select:none; transition:transform .08s; }
+    .coin:active { transform:scale(.88); }
+  </style>
+</head>
+<body>
+
+  <div id="home">
+    <div class="header">
+      <h1>💰 PriceGame</h1>
+      <p>Clicker inside Telegram</p>
+    </div>
+    <div class="card">
+      <div class="big">🎮</div>
+      <h2>Ready to Play?</h2>
+      <p class="sub">Тапай монетку и прокачивай силу</p>
+      <button class="btn" onclick="startGame()">Play Now</button>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="card">
+      <div class="balance"><span id="coins">0</span> 🪙</div>
+      <div class="per">+<span id="power">1</span> за тап</div>
+      <div class="coin" id="coin" onclick="tap()">🪙</div>
+      <button class="btn gold" onclick="buyUpgrade()">⚡ Улучшить (<span id="upCost">50</span>)</button>
+      <button class="btn gray" onclick="goHome()">← На главную</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready(); tg.expand();
+
+    let coins  = parseInt(localStorage.getItem('coins')  || 0);
+    let power  = parseInt(localStorage.getItem('power')  || 1);
+    let upCost = parseInt(localStorage.getItem('upCost') || 50);
+
+    function save(){
+      localStorage.setItem('coins',  coins);
+      localStorage.setItem('power',  power);
+      localStorage.setItem('upCost', upCost);
+    }
+    function render(){
+      document.getElementById('coins').textContent  = coins;
+      document.getElementById('power').textContent  = power;
+      document.getElementById('upCost').textContent = upCost;
+    }
+    function show(id){
+      document.getElementById('home').classList.add('hidden');
+      document.getElementById('game').classList.add('hidden');
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function startGame(){ show('game'); render(); }
+    function goHome(){   show('home'); }
+    function tap(){
+      coins += power; render(); save();
+      tg.HapticFeedback.impactOccurred('light');
+    }
+    function buyUpgrade(){
+      if (coins < upCost){ tg.HapticFeedback.notificationOccurred('error'); return; }
+      coins -= upCost; power += 1; upCost = Math.round(upCost * 1.6);
+      render(); save(); tg.HapticFeedback.notificationOccurred('success');
+    }
+    render();
+  </script>
+</body>
+</html>
