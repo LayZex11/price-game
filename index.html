@@ -1,176 +1,132 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>FleshUP</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}
-body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0c0e1d;color:#fff;min-height:100vh;padding:118px 14px 104px;position:relative;}
-body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,#1b2150 0%,#0c0e1d 55%);z-index:-1;}
-
-.hdr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px;background:linear-gradient(180deg,#0c0e1d 70%,rgba(12,14,29,0));z-index:5;}
-.logo{font-weight:900;font-size:20px;color:#fff;}
-.logo .up{color:#f5c542;}
-.logo .arr{font-size:10px;color:#f59e0b;margin-left:2px;}
-.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;margin-left:8px;}
-.spill{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:7px 11px;font-weight:700;font-size:14px;cursor:pointer;}
-.spill .st{color:#fbbf24;}
-.spill .ch{color:#8b90a8;font-size:10px;}
-
-.profile-mini{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:4px 10px 4px 4px;cursor:pointer;max-width:120px;}
-.profile-mini .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#8b7cf6,#5b8def);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;overflow:hidden;flex-shrink:0;}
-.profile-mini .av img{width:100%;height:100%;object-fit:cover;display:block;}
-.profile-mini .pn{font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-
-.topup{margin-left:auto;background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;border:none;border-radius:99px;padding:9px 14px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;}
-.topup:active{transform:scale(.96);}
-
-.page{display:none;}
-.page.active{display:block;}
-
-.prof-card{background:linear-gradient(160deg,#22264a,#151832);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden;}
-.prof-card::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 0%,rgba(139,124,246,.15),transparent 60%);pointer-events:none;}
-.prof-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
-.prof-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#6ee7b7,#34d399);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#0c0e1d;overflow:hidden;flex-shrink:0;border:3px solid rgba(255,255,255,.12);}
-.prof-av img{width:100%;height:100%;object-fit:cover;}
-.prof-name{font-size:22px;font-weight:900;letter-spacing:.5px;}
-.prof-sub{font-size:12px;color:#8b90a8;margin-top:2px;}
-
-.prof-bal{text-align:center;margin-bottom:16px;}
-.prof-bal .lbl{font-size:13px;color:#8b90a8;margin-bottom:4px;}
-.prof-bal .val{font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;}
-.prof-bal .val .star{font-size:30px;}
-
-.prof-actions{display:flex;gap:10px;margin-bottom:16px;}
-.prof-actions button{flex:1;border:none;border-radius:99px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;}
-.prof-actions .fill{background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;}
-.prof-actions .outline{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#fff;}
-.prof-actions button:active{transform:scale(.97);}
-
-.prof-rank{border-top:1px solid rgba(255,255,255,.08);padding-top:14px;}
-.rank-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
-.rank-ico{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e5e7eb,#9ca3af);box-shadow:inset 0 -2px 4px rgba(0,0,0,.3);}
-.rank-txt{font-size:14px;font-weight:700;}
-.rank-txt .arrow{color:#8b90a8;font-weight:400;margin:0 4px;}
-.rank-need{margin-left:auto;font-size:13px;color:#8b90a8;font-weight:600;}
-.rank-need b{color:#fff;}
-.rank-bar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;}
-.rank-bar .fill{height:100%;width:12%;background:linear-gradient(90deg,#8b7cf6,#5b8def);border-radius:99px;}
-
-.block{background:linear-gradient(160deg,#22264a,#151832);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px;margin-bottom:14px;}
-.block-title{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
-.block-title .big{font-size:30px;}
-.block-title .txt{font-size:20px;font-weight:900;}
-.block-title .more{margin-left:auto;font-size:13px;color:#8b90a8;cursor:pointer;}
-
-.promo-row{display:flex;gap:8px;}
-.promo-row input{flex:1;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0e1d;color:#fff;font-size:15px;}
-.promo-row input:focus{outline:none;border-color:#8b7cf6;}
-.promo-row button{border:none;border-radius:12px;padding:14px 18px;background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;}
-
-.friends-row{display:flex;align-items:center;gap:12px;}
-.friends-row .ic{font-size:34px;}
-.friends-row .info{flex:1;}
-.friends-row .info .t{font-size:18px;font-weight:900;}
-.friends-row .info .s{font-size:13px;color:#8b90a8;margin-top:2px;}
-.friends-row .info .s b{color:#fbbf24;}
-.friends-row button{border:none;border-radius:99px;padding:12px 18px;background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;font-weight:700;font-size:14px;cursor:pointer;}
-
-.inv-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
-.inv-head .t{font-size:20px;font-weight:900;}
-.inv-head .s{font-size:13px;color:#8b90a8;margin-top:2px;}
-.inv-head .s b{color:#fbbf24;}
-.inv-head .more{margin-left:auto;font-size:13px;color:#8b90a8;cursor:pointer;}
-
-.inv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
-.inv-card{background:linear-gradient(160deg,#2a2f55,#1a1d35);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;position:relative;text-align:center;}
-.inv-card .lock{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:12px;}
-.inv-card .pic{font-size:42px;margin:8px 0;}
-.inv-card .nm{font-size:12px;color:#8b90a8;margin-bottom:4px;}
-.inv-card .pr{font-size:16px;font-weight:900;color:#fbbf24;}
-.inv-empty{text-align:center;color:#8b90a8;font-size:13px;padding:20px 0;}
-
-.stat-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;}
-.stat-row:last-child{border-bottom:none;}
-.stat-row .k{color:#8b90a8;}
-.stat-row .v{font-weight:700;}
-
-.wheel-wrap{position:relative;width:260px;height:260px;margin:14px auto 12px;}
-.wheel{width:100%;height:100%;border-radius:50%;position:relative;
-  background:conic-gradient(from 0deg,#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);
-  border:4px solid #2a2f4d;
-  box-shadow:0 0 40px rgba(91,141,239,.2),inset 0 0 30px rgba(0,0,0,.5);
-}
-.wheel::before{content:"";position:absolute;inset:0;border-radius:50%;
-  background:repeating-conic-gradient(#2a2f4d 0 1deg,transparent 1deg 8deg);
-  mask:radial-gradient(circle,transparent 88%,#000 88%);
-  -webkit-mask:radial-gradient(circle,transparent 88%,#000 88%);
-}
-.wheel-inner{position:absolute;inset:28px;border-radius:50%;background:radial-gradient(circle,#1a1d35 0%,#0f1225 100%);border:2px solid #2a2f4d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;}
-.wheel-inner .plus{font-size:26px;color:#8b90a8;margin-bottom:4px;}
-.wheel-inner .txt{font-size:12px;color:#8b90a8;font-weight:600;text-align:center;}
-
-.arrow-wrap{position:absolute;top:50%;left:50%;width:0;height:0;z-index:3;transition:transform 3s cubic-bezier(.17,.67,.12,.99);}
-.arrow{position:absolute;top:-122px;left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:22px solid #f5c542;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}
-
-.chance{text-align:center;font-size:14px;color:#8b90a8;margin-bottom:12px;}
-.chance b{color:#fff;font-size:20px;}
-
-.gifts-row{display:flex;gap:8px;margin-bottom:10px;align-items:stretch;}
-.gift-box{flex:1;background:#171a30;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;cursor:pointer;}
-.gift-box .lbl{font-size:11px;color:#8b90a8;margin-bottom:6px;}
-.gift-box .body{display:flex;align-items:center;gap:8px;}
-.gift-box .pic{font-size:24px;}
-.gift-box .nm{font-size:12px;font-weight:700;}
-.gift-box .pr{font-size:11px;color:#fbbf24;}
-.gift-box .empty{font-size:12px;color:#8b90a8;}
-.arrow-between{display:flex;align-items:center;font-size:18px;color:#8b90a8;}
-
-.mult-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
-.mult-btn{background:#2a2f4d;border:none;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;}
-.mult-btn:active{transform:scale(.95);}
-.mult-btn.active{background:linear-gradient(135deg,#8b7cf6,#5b8def);}
-
-.btn{display:block;width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:8px;background:#171a30;border:1px solid rgba(255,255,255,.08);}
-.btn:active{transform:scale(.97);}
-.btn.upgrade{background:linear-gradient(135deg,#8b7cf6,#5b8def);font-size:16px;padding:16px;}
-.btn.upgrade:disabled{opacity:.5;}
-.btn .sub{font-size:11px;color:rgba(255,255,255,.7);font-weight:400;}
-
-.bottom{position:fixed;bottom:8px;left:10px;right:10px;display:flex;gap:4px;background:#171a30;border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:6px;z-index:5;}
-.tab{flex:1;text-align:center;padding:10px 0;border-radius:99px;font-weight:700;font-size:13px;color:#8b90a8;cursor:pointer;}
-.tab.on{background:#3a3f63;color:#fff;}
-
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;display:none;align-items:center;justify-content:center;padding:20px;}
-.ov.active{display:flex;}
-.mod{background:#171a30;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:22px;width:100%;max-width:340px;position:relative;max-height:80vh;overflow-y:auto;}
-.mod h3{margin-bottom:12px;font-size:18px;}
-.mod input{width:100%;padding:13px;border-radius:12px;border:2px solid #22264a;background:#0c0e1d;color:#fff;font-size:17px;margin-bottom:10px;text-align:center;}
-.mod input:focus{outline:none;border-color:#fbbf24;}
-.mod .btn{margin-top:8px;}
-.mod .x{position:absolute;top:12px;right:14px;background:none;border:none;color:#8b90a8;font-size:22px;cursor:pointer;}
-.glist{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
-.gitem{background:#22264a;border-radius:12px;padding:11px;display:flex;align-items:center;gap:10px;cursor:pointer;}
-.gitem:active{transform:scale(.98);}
-.gitem .pic{font-size:24px;}
-.gitem .nm{font-weight:700;font-size:14px;}
-.gitem .pr{margin-left:auto;color:#fbbf24;font-weight:700;font-size:13px;}
-.info{background:#22264a;border-radius:12px;padding:11px;margin-bottom:12px;font-size:13px;color:#8b90a8;}
-.info b{color:#fbbf24;}
-.extra-preview{background:#16a34a;color:#fff;padding:10px;border-radius:10px;text-align:center;font-weight:700;margin-bottom:10px;font-size:15px;}
-.toast{position:fixed;left:50%;top:100px;transform:translateX(-50%) scale(.8);background:#171a30;border:1px solid #f5c542;color:#fbbf24;padding:12px 20px;border-radius:16px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:30;}
-.toast.show{opacity:1;transform:translateX(-50%) scale(1);}
-
-/* ползунок ставки */
-.range-wrap{padding:10px 4px 6px;}
-.range-wrap input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:99px;background:#2a2f4d;outline:none;}
-.range-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8b7cf6,#5b8def);border:2px solid #fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4);}
-.range-wrap input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8b7cf6,#5b8def);border:2px solid #fff;cursor:pointer;}
-.range-val{display:flex;justify-content:space-between;font-size:12px;color:#8b90a8;margin-top:6px;}
-.range-val b{color:#fbbf24;font-size:14px;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;overscroll-behavior:none}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0c0e1d;color:#fff;min-height:100vh;padding:110px 14px 100px;position:relative}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,#1b2150 0%,#0c0e1d 55%);z-index:-1}
+.hdr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px;background:linear-gradient(180deg,#0c0e1d 70%,rgba(12,14,29,0));z-index:5}
+.logo{font-weight:900;font-size:20px}
+.logo .up{color:#f5c542}
+.logo .arr{font-size:10px;color:#f59e0b;margin-left:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;margin-left:8px}
+.spill{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:7px 11px;font-weight:700;font-size:14px;cursor:pointer}
+.spill .st{color:#fbbf24}
+.spill .ch{color:#8b90a8;font-size:10px}
+.profile-mini{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:4px 10px 4px 4px;cursor:pointer;max-width:120px}
+.profile-mini .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#8b7cf6,#5b8def);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;overflow:hidden;flex-shrink:0}
+.profile-mini .av img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-mini .pn{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topup{margin-left:auto;background:linear-gradient(135deg,#8b7cf6,#5b8def);border:none;border-radius:99px;padding:9px 14px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.page{display:none}
+.page.active{display:block}
+.prof-card{background:linear-gradient(160deg,#22264a,#151832);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:18px;margin-bottom:14px}
+.prof-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.prof-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#6ee7b7,#34d399);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#0c0e1d;overflow:hidden;flex-shrink:0;border:3px solid rgba(255,255,255,.12)}
+.prof-av img{width:100%;height:100%;object-fit:cover}
+.prof-name{font-size:22px;font-weight:900}
+.prof-sub{font-size:12px;color:#8b90a8;margin-top:2px}
+.prof-bal{text-align:center;margin-bottom:16px}
+.prof-bal .lbl{font-size:13px;color:#8b90a8;margin-bottom:4px}
+.prof-bal .val{font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px}
+.prof-bal .val .star{font-size:30px}
+.prof-actions{display:flex;gap:10px;margin-bottom:16px}
+.prof-actions button{flex:1;border:none;border-radius:99px;padding:14px;font-size:15px;font-weight:700;cursor:pointer}
+.prof-actions .fill{background:linear-gradient(135deg,#8b7cf6,#5b8def)}
+.prof-actions .outline{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)}
+.prof-rank{border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
+.rank-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rank-ico{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e5e7eb,#9ca3af)}
+.rank-txt{font-size:14px;font-weight:700}
+.rank-txt .arrow{color:#8b90a8;font-weight:400;margin:0 4px}
+.rank-need{margin-left:auto;font-size:13px;color:#8b90a8;font-weight:600}
+.rank-need b{color:#fff}
+.rank-bar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.rank-bar .fill{height:100%;width:12%;background:linear-gradient(90deg,#8b7cf6,#5b8def);border-radius:99px}
+.block{background:linear-gradient(160deg,#22264a,#151832);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px;margin-bottom:14px}
+.block-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.block-title .big{font-size:30px}
+.block-title .txt{font-size:20px;font-weight:900}
+.block-title .more{margin-left:auto;font-size:13px;color:#8b90a8}
+.promo-row{display:flex;gap:8px}
+.promo-row input{flex:1;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0e1d;color:#fff;font-size:15px}
+.promo-row button{border:none;border-radius:12px;padding:14px 18px;background:linear-gradient(135deg,#8b7cf6,#5b8def);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.friends-row{display:flex;align-items:center;gap:12px}
+.friends-row .ic{font-size:34px}
+.friends-row .info{flex:1}
+.friends-row .info .t{font-size:18px;font-weight:900}
+.friends-row .info .s{font-size:13px;color:#8b90a8;margin-top:2px}
+.friends-row button{border:none;border-radius:99px;padding:12px 18px;background:linear-gradient(135deg,#8b7cf6,#5b8def);font-weight:700;font-size:14px;cursor:pointer}
+.inv-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.inv-head .t{font-size:20px;font-weight:900}
+.inv-head .s{font-size:13px;color:#8b90a8;margin-top:2px}
+.inv-head .more{margin-left:auto;font-size:13px;color:#8b90a8}
+.inv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.inv-card{background:linear-gradient(160deg,#2a2f55,#1a1d35);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;position:relative;text-align:center;cursor:pointer}
+.inv-card .lock{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:12px}
+.inv-card .pic{font-size:42px;margin:8px 0}
+.inv-card .nm{font-size:12px;color:#8b90a8;margin-bottom:4px}
+.inv-card .pr{font-size:16px;font-weight:900;color:#fbbf24}
+.inv-empty{text-align:center;color:#8b90a8;font-size:13px;padding:20px 0}
+.stat-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+.stat-row:last-child{border-bottom:none}
+.stat-row .k{color:#8b90a8}
+.stat-row .v{font-weight:700}
+.wheel-wrap{position:relative;width:260px;height:260px;margin:14px auto 12px}
+.wheel{width:100%;height:100%;border-radius:50%;position:relative;background:conic-gradient(from 0deg,#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);border:4px solid #2a2f4d;box-shadow:0 0 40px rgba(91,141,239,.2),inset 0 0 30px rgba(0,0,0,.5)}
+.wheel::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#2a2f4d 0 1deg,transparent 1deg 8deg);mask:radial-gradient(circle,transparent 88%,#000 88%);-webkit-mask:radial-gradient(circle,transparent 88%,#000 88%)}
+.wheel-inner{position:absolute;inset:28px;border-radius:50%;background:radial-gradient(circle,#1a1d35 0%,#0f1225 100%);border:2px solid #2a2f4d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+.wheel-inner .plus{font-size:26px;color:#8b90a8;margin-bottom:4px}
+.wheel-inner .txt{font-size:12px;color:#8b90a8;font-weight:600;text-align:center}
+.arrow-wrap{position:absolute;top:50%;left:50%;width:0;height:0;z-index:3;transition:transform 3s cubic-bezier(.17,.67,.12,.99)}
+.arrow{position:absolute;top:-122px;left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:22px solid #f5c542;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.chance{text-align:center;font-size:14px;color:#8b90a8;margin-bottom:12px}
+.chance b{color:#fff;font-size:20px}
+.gifts-row{display:flex;gap:8px;margin-bottom:10px;align-items:stretch}
+.gift-box{flex:1;background:#171a30;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;cursor:pointer}
+.gift-box .lbl{font-size:11px;color:#8b90a8;margin-bottom:6px}
+.gift-box .body{display:flex;align-items:center;gap:8px}
+.gift-box .pic{font-size:24px}
+.gift-box .nm{font-size:12px;font-weight:700}
+.gift-box .pr{font-size:11px;color:#fbbf24}
+.gift-box .empty{font-size:12px;color:#8b90a8}
+.arrow-between{display:flex;align-items:center;font-size:18px;color:#8b90a8}
+.mult-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.mult-btn{background:#2a2f4d;border:none;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
+.mult-btn.active{background:linear-gradient(135deg,#8b7cf6,#5b8def)}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:8px;background:#171a30;border:1px solid rgba(255,255,255,.08)}
+.btn.upgrade{background:linear-gradient(135deg,#8b7cf6,#5b8def);font-size:16px;padding:16px}
+.btn.upgrade:disabled{opacity:.5}
+.btn .sub{font-size:11px;color:rgba(255,255,255,.7);font-weight:400}
+.bottom{position:fixed;bottom:8px;left:10px;right:10px;display:flex;gap:4px;background:#171a30;border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:6px;z-index:5}
+.tab{flex:1;text-align:center;padding:10px 0;border-radius:99px;font-weight:700;font-size:13px;color:#8b90a8;cursor:pointer}
+.tab.on{background:#3a3f63;color:#fff}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+.ov.active{display:flex}
+.mod{background:#171a30;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:22px;width:100%;max-width:340px;position:relative;max-height:80vh;overflow-y:auto}
+.mod h3{margin-bottom:12px;font-size:18px}
+.mod input{width:100%;padding:13px;border-radius:12px;border:2px solid #22264a;background:#0c0e1d;color:#fff;font-size:17px;margin-bottom:10px;text-align:center}
+.mod .btn{margin-top:8px}
+.mod .x{position:absolute;top:12px;right:14px;background:none;border:none;color:#8b90a8;font-size:22px;cursor:pointer}
+.glist{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.gitem{background:#22264a;border-radius:12px;padding:11px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.gitem .pic{font-size:24px}
+.gitem .nm{font-weight:700;font-size:14px}
+.gitem .pr{margin-left:auto;color:#fbbf24;font-weight:700;font-size:13px}
+.info{background:#22264a;border-radius:12px;padding:11px;margin-bottom:12px;font-size:13px;color:#8b90a8}
+.extra-preview{background:#16a34a;padding:10px;border-radius:10px;text-align:center;font-weight:700;margin-bottom:10px;font-size:15px}
+.toast{position:fixed;left:50%;top:100px;transform:translateX(-50%) scale(.8);background:#171a30;border:1px solid #f5c542;color:#fbbf24;padding:12px 20px;border-radius:16px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:30}
+.toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+.range-wrap{padding:10px 4px 6px}
+.range-wrap input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:99px;background:#2a2f4d;outline:none}
+.range-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8b7cf6,#5b8def);border:2px solid #fff;cursor:pointer}
+.range-val{display:flex;justify-content:space-between;font-size:12px;color:#8b90a8;margin-top:6px}
+.range-val b{color:#fbbf24;font-size:14px}
 </style>
 </head>
 <body>
@@ -186,7 +142,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
   <button class="topup" onclick="openStarsModal()">Пополнить</button>
 </div>
 
-<!-- СТРАНИЦА ИГРЫ -->
 <div class="page active" id="pageGame">
   <div class="wheel-wrap">
     <div class="wheel" id="wheel">
@@ -195,13 +150,9 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
         <div class="txt" id="wheelTxt">Выберите цель</div>
       </div>
     </div>
-    <div class="arrow-wrap" id="arrowWrap">
-      <div class="arrow"></div>
-    </div>
+    <div class="arrow-wrap" id="arrowWrap"><div class="arrow"></div></div>
   </div>
-
   <div class="chance">Шанс улучшения <b id="chanceVal">0</b> %</div>
-
   <div class="gifts-row">
     <div class="gift-box" onclick="openGiftModal('bet')">
       <div class="lbl">Ваш подарок</div>
@@ -213,7 +164,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
       <div class="body" id="targetBox"><span class="pic">➕</span><span class="empty">Выбрать цель</span></div>
     </div>
   </div>
-
   <div class="mult-row">
     <button class="mult-btn" data-m="2" onclick="setMult(2)">×2</button>
     <button class="mult-btn" data-m="3" onclick="setMult(3)">×3</button>
@@ -221,12 +171,10 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
     <button class="mult-btn" data-m="5" onclick="setMult(5)">×5</button>
     <button class="mult-btn" data-m="10" onclick="setMult(10)">×10</button>
   </div>
-
   <button class="btn" onclick="openExtraModal()">➕ Добавить сумму с баланса</button>
   <button class="btn upgrade" id="upgradeBtn" onclick="doUpgrade()">⬆ Улучшить<div class="sub" id="upgradeSub">выберите подарок</div></button>
 </div>
 
-<!-- СТРАНИЦА ПРОФИЛЯ -->
 <div class="page" id="pageProfile">
   <div class="prof-card">
     <div class="prof-top">
@@ -253,7 +201,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
       <div class="rank-bar"><div class="fill" id="rankFill"></div></div>
     </div>
   </div>
-
   <div class="block">
     <div class="block-title"><span class="big">🎁</span><span class="txt">Промокод</span></div>
     <div class="promo-row">
@@ -261,7 +208,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
       <button onclick="activatePromo()">Активировать</button>
     </div>
   </div>
-
   <div class="block">
     <div class="friends-row">
       <span class="ic">🤝</span>
@@ -272,7 +218,6 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
       <button onclick="toast('Приглашение скопировано!')">Пригласить</button>
     </div>
   </div>
-
   <div class="block">
     <div class="inv-head">
       <span class="big" style="font-size:30px;">🎒</span>
@@ -280,11 +225,10 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
         <div class="t">Инвентарь</div>
         <div class="s" id="invSummary">0 подарков · 0 ⭐</div>
       </div>
-      <span class="more" onclick="toast('Все подарки')">Все ›</span>
+      <span class="more">Все ›</span>
     </div>
     <div class="inv-grid" id="invGrid"></div>
   </div>
-
   <div class="block">
     <div class="block-title">
       <span class="txt">Моя статистика</span>
@@ -304,12 +248,10 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
   <div class="tab" onclick="toast('Скоро!')">Задания</div>
 </div>
 
-<!-- МОДАЛКА ВЫБОРА ПОДАРКА С ПОЛЗУНКОМ -->
 <div id="giftModal" class="ov">
   <div class="mod">
     <button class="x" onclick="closeGiftModal()">✕</button>
     <h3 id="giftModalTitle">Выберите подарок</h3>
-
     <div id="betSliderBlock" style="display:none;">
       <div class="info">Ставка звёздами (1 – 15 000)</div>
       <div class="range-wrap">
@@ -318,113 +260,84 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
       </div>
       <button class="btn" style="background:linear-gradient(135deg,#8b7cf6,#5b8def);margin-bottom:14px;" onclick="applyBetSlider()">Поставить <span id="applyBetVal">50</span> ⭐</button>
     </div>
-
     <div class="glist" id="giftList"></div>
   </div>
 </div>
 
-<div id="starsModal" class="ov">
-  <div class="mod">
-    <button class="x" onclick="closeStarsModal()">✕</button>
-    <h3>⭐ Пополнить звёзды</h3>
-    <div class="info">Введите количество звёзд для пополнения баланса</div>
-    <input type="number" id="starsInput" placeholder="Количество звёзд" min="1">
-    <button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200;" onclick="addStarsFromInput()">Пополнить</button>
-    <button class="btn" onclick="closeStarsModal()">Отмена</button>
-  </div>
-</div>
-
-<div id="withdrawModal" class="ov">
-  <div class="mod">
-    <button class="x" onclick="closeWithdrawModal()">✕</button>
-    <h3>💸 Вывести звёзды</h3>
-    <div class="info">Введите сумму для вывода. В демо-версии вывод мгновенный.</div>
-    <input type="number" id="withdrawInput" placeholder="Сколько ⭐ вывести" min="1">
-    <button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200;" onclick="doWithdraw()">Вывести</button>
-    <button class="btn" onclick="closeWithdrawModal()">Отмена</button>
-  </div>
-</div>
-
-<div id="extraModal" class="ov">
-  <div class="mod">
-    <button class="x" onclick="closeExtraModal()">✕</button>
-    <h3>➕ Доплата звёздами</h3>
-    <div class="info">Добавьте звёзды к ставке, чтобы поднять шанс</div>
-    <input type="number" id="extraInput" placeholder="Сколько ⭐ добавить" min="0" oninput="updateExtraPreview()">
-    <div class="extra-preview" id="extraPreview" style="display:none;"></div>
-    <button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200;" onclick="addExtra()">Добавить</button>
-    <button class="btn" onclick="closeExtraModal()">Отмена</button>
-  </div>
-</div>
-
-<div id="profileModal" class="ov">
-  <div class="mod">
-    <button class="x" onclick="closeProfileModal()">✕</button>
-    <h3>👤 Профиль</h3>
-    <div class="info" id="profileInfo">Авторизация через Telegram</div>
-    <input type="text" id="guestNameInput" placeholder="Ваше имя (если не в Telegram)">
-    <button class="btn" style="background:linear-gradient(135deg,#8b7cf6,#5b8def);" onclick="saveGuestName()">Сохранить имя</button>
-    <button class="btn" onclick="closeProfileModal()">Закрыть</button>
-  </div>
-</div>
-
+<div id="starsModal" class="ov"><div class="mod"><button class="x" onclick="closeStarsModal()">✕</button><h3>⭐ Пополнить звёзды</h3><div class="info">Введите количество звёзд</div><input type="number" id="starsInput" placeholder="Количество звёзд" min="1"><button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200" onclick="addStarsFromInput()">Пополнить</button><button class="btn" onclick="closeStarsModal()">Отмена</button></div></div>
+<div id="withdrawModal" class="ov"><div class="mod"><button class="x" onclick="closeWithdrawModal()">✕</button><h3>💸 Вывести звёзды</h3><div class="info">Введите сумму для вывода</div><input type="number" id="withdrawInput" placeholder="Сколько ⭐ вывести" min="1"><button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200" onclick="doWithdraw()">Вывести</button><button class="btn" onclick="closeWithdrawModal()">Отмена</button></div></div>
+<div id="extraModal" class="ov"><div class="mod"><button class="x" onclick="closeExtraModal()">✕</button><h3>➕ Доплата звёздами</h3><div class="info">Добавьте звёзды к ставке</div><input type="number" id="extraInput" placeholder="Сколько ⭐ добавить" min="0" oninput="updateExtraPreview()"><div class="extra-preview" id="extraPreview" style="display:none"></div><button class="btn" style="background:linear-gradient(135deg,#f5c542,#e89b2a);color:#1a1200" onclick="addExtra()">Добавить</button><button class="btn" onclick="closeExtraModal()">Отмена</button></div></div>
+<div id="profileModal" class="ov"><div class="mod"><button class="x" onclick="closeProfileModal()">✕</button><h3>👤 Профиль</h3><div class="info" id="profileInfo">Авторизация через Telegram</div><input type="text" id="guestNameInput" placeholder="Ваше имя"><button class="btn" style="background:linear-gradient(135deg,#8b7cf6,#5b8def)" onclick="saveGuestName()">Сохранить имя</button><button class="btn" onclick="closeProfileModal()">Закрыть</button></div></div>
 <div class="toast" id="toast"></div>
-
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
-
 const GIFTS=[
-{pic:"🧸",name:"Мишка",price:50},
-{pic:"🌹",name:"Роза",price:100},
-{pic:"🎁",name:"Подарок",price:200},
-{pic:"🎧",name:"Наушники",price:500},
-{pic:"🚗",name:"Машина",price:2000},
-{pic:"💎",name:"Алмаз",price:5000}
+  {pic:"🧸",name:"Мишка",price:50},
+  {pic:"🌹",name:"Роза",price:100},
+  {pic:"🎁",name:"Подарок",price:200},
+  {pic:"🎧",name:"Наушники",price:500},
+  {pic:"🚗",name:"Машина",price:2000},
+  {pic:"💎",name:"Алмаз",price:5000}
 ];
-
-let stars=parseInt(localStorage.getItem('stars')||0);
-let bet=null, target=null, mult=2, extra=0;
-let arrowAngle=0, spinning=false;
-let user=null;
-
-// bet может быть {pic,name,price,isStar:true}
+let stars=parseInt(localStorage.getItem('stars')||'0',10);
+let bet=null,target=null,mult=2,extra=0;
+let arrowAngle=0,spinning=false,user=null;
 let inventory=JSON.parse(localStorage.getItem('inventory')||'[]');
 let stats=JSON.parse(localStorage.getItem('stats')||'{"upgrades":0,"wins":0,"loses":0,"earned":0}');
 
-function save(){
-  localStorage.setItem('stars',stars);
-  localStorage.setItem('inventory',JSON.stringify(inventory));
-  localStorage.setItem('stats',JSON.stringify(stats));
-}
+function save(){localStorage.setItem('stars',String(stars));localStorage.setItem('inventory',JSON.stringify(inventory));localStorage.setItem('stats',JSON.stringify(stats));}
 function render(){
   document.getElementById('hdrStars2').textContent=stars;
-  const b=document.getElementById('profBalance');
-  if(b)b.textContent=stars;
-  renderInventory();
-  renderStats();
-  updateRank();
+  const b=document.getElementById('profBalance');if(b)b.textContent=stars;
+  renderInventory();renderStats();updateRank();
+}
+function plural(n,a,b,c){n=Math.abs(n)%100;if(n>11&&n<15)return c;const m=n%10;if(m===1)return a;if(m>1&&m<5)return b;return c;}
+
+function renderInventory(){
+  const grid=document.getElementById('invGrid'),summary=document.getElementById('invSummary');
+  if(!grid||!summary)return;
+  const total=inventory.reduce((s,g)=>s+(g.price||0),0);
+  summary.innerHTML=inventory.length+' '+plural(inventory.length,'подарок','подарка','подарков')+' · <b>'+total+' ⭐</b>';
+  grid.innerHTML='';
+  if(!inventory.length){grid.innerHTML='<div class="inv-empty" style="grid-column:1/-1;">Инвентарь пуст. Выиграй подарок в игре!</div>';return;}
+  inventory.slice(0,4).forEach((g,i)=>{
+    const d=document.createElement('div');d.className='inv-card';
+    d.innerHTML='<div class="lock">🔒</div><div class="pic">'+g.pic+'</div><div class="nm">'+g.name+'</div><div class="pr">'+g.price+' ⭐</div>';
+    d.onclick=()=>sellInventoryItem(i);
+    grid.appendChild(d);
+  });
+}
+function sellInventoryItem(i){
+  const g=inventory[i];if(!g)return;
+  stars+=g.price;inventory.splice(i,1);render();save();
+  toast('Продано: '+g.name+' (+'+g.price+' ⭐)');
+}
+function renderStats(){
+  const s=stats;
+  const a=document.getElementById('statUpgrades');if(a)a.textContent=s.upgrades;
+  const w=document.getElementById('statWins');if(w)w.textContent=s.wins;
+  const l=document.getElementById('statLoses');if(l)l.textContent=s.loses;
+  const e=document.getElementById('statEarned');if(e)e.textContent=s.earned+' ⭐';
+}
+function updateRank(){
+  const need=74585;
+  const progress=Math.min(100,(stats.earned/need)*100);
+  const rn=document.getElementById('rankNeed');if(rn)rn.textContent=Math.max(0,need-stats.earned).toLocaleString('ru-RU');
+  const rf=document.getElementById('rankFill');if(rf)rf.style.width=progress+'%';
 }
 
-// ===== ПРОФИЛЬ =====
 function initProfile(){
   const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
   if(u){
     user=u;
-    const name=(u.first_name||u.username||'Игрок');
+    const name=u.first_name||u.username||'Игрок';
     document.getElementById('profileName').textContent=name;
     document.getElementById('profName').textContent=name;
     document.getElementById('profSub').textContent=u.username?'@'+u.username:'Telegram';
-    const av1=document.getElementById('profileAv');
-    const av2=document.getElementById('profAv');
-    if(u.photo_url){
-      av1.innerHTML=`<img src="${u.photo_url}" alt="">`;
-      av2.innerHTML=`<img src="${u.photo_url}" alt="">`;
-    } else {
-      av1.textContent=name.slice(0,1).toUpperCase();
-      av2.textContent=name.slice(0,1).toUpperCase();
-    }
-    document.getElementById('profileInfo').innerHTML=
-      `Авторизован через Telegram<br><b>${name}</b>${u.username?' (@'+u.username+')':''}`;
+    const av1=document.getElementById('profileAv'),av2=document.getElementById('profAv');
+    if(u.photo_url){av1.innerHTML='<img src="'+u.photo_url+'">';av2.innerHTML='<img src="'+u.photo_url+'">';}
+    else{av1.textContent=name.slice(0,1).toUpperCase();av2.textContent=name.slice(0,1).toUpperCase();}
+    document.getElementById('profileInfo').innerHTML='Авторизован через Telegram<br><b>'+name+'</b>'+(u.username?' (@'+u.username+')':'');
     document.getElementById('guestNameInput').style.display='none';
   } else {
     const savedName=localStorage.getItem('guestName')||'Гость';
@@ -438,4 +351,177 @@ function initProfile(){
   }
   updateRank();
 }
-function openProfileModal(){document.getElementById('profileModal').class
+function openProfileModal(){document.getElementById('profileModal').classList.add('active');}
+function closeProfileModal(){document.getElementById('profileModal').classList.remove('active');}
+function saveGuestName(){
+  const v=document.getElementById('guestNameInput').value.trim();
+  if(!v){toast('Введите имя!');return;}
+  localStorage.setItem('guestName',v);initProfile();toast('Имя сохранено');closeProfileModal();
+}
+function showPage(p){
+  document.getElementById('pageGame').classList.toggle('active',p==='game');
+  document.getElementById('pageProfile').classList.toggle('active',p==='profile');
+  document.getElementById('tabGame').classList.toggle('on',p==='game');
+  document.getElementById('tabProfile').classList.toggle('on',p==='profile');
+}
+function setMult(m){
+  mult=m;extra=0;
+  document.querySelectorAll('.mult-btn').forEach(b=>b.classList.toggle('active',+b.dataset.m===m));
+  updateChance();
+}
+function calcChance(){
+  if(!bet||!target)return 0;
+  const stake=bet.price+extra;
+  if(stake>=target.price)return 0;
+  return Math.min(95,Math.max(0.1,(stake/target.price)*100));
+}
+function updateChance(){
+  const chance=calcChance();
+  const label=chance<10?chance.toFixed(1):Math.floor(chance);
+  document.getElementById('chanceVal').textContent=label;
+  document.getElementById('wheel').style.setProperty('--winDeg',(chance*3.6)+'deg');
+  const stake=bet?bet.price+extra:0;
+  const totalStake=bet?bet.price*mult+extra:0;
+  const isBlocked=bet&&target&&(stake>=target.price||totalStake>=target.price);
+  const noMoney=bet&&totalStake>stars;
+  let subText;
+  if(!bet||!target)subText='выберите подарок';
+  else if(isBlocked)subText='ставка не может быть выше цели';
+  else if(noMoney)subText='нужно '+totalStake+' ⭐, на балансе '+stars;
+  else subText=totalStake+' ⭐ → '+target.price+' ⭐ ('+label+'%)';
+  document.getElementById('upgradeSub').textContent=subText;
+  document.getElementById('upgradeBtn').disabled=!(bet&&target)||isBlocked||noMoney;
+}
+function openGiftModal(kind){
+  window._giftKind=kind;
+  document.getElementById('giftModalTitle').textContent=kind==='bet'?'Ваш подарок':'Хочу получить';
+  document.getElementById('betSliderBlock').style.display=(kind==='bet')?'block':'none';
+  const list=document.getElementById('giftList');list.innerHTML='';
+  GIFTS.forEach(g=>{
+    const d=document.createElement('div');d.className='gitem';
+    d.innerHTML='<span class="pic">'+g.pic+'</span><span class="nm">'+g.name+'</span><span class="pr">'+g.price+' ⭐</span>';
+    d.onclick=()=>pickGift(g);
+    list.appendChild(d);
+  });
+  document.getElementById('giftModal').classList.add('active');
+}
+function closeGiftModal(){document.getElementById('giftModal').classList.remove('active');}
+function onBetRange(){
+  const v=document.getElementById('betRange').value;
+  document.getElementById('betRangeVal').textContent=v;
+  document.getElementById('applyBetVal').textContent=v;
+}
+function applyBetSlider(){
+  const v=parseInt(document.getElementById('betRange').value)||1;
+  bet={pic:'⭐',name:'Ставка',price:v,isStar:true};
+  document.getElementById('betBox').innerHTML='<span class="pic">⭐</span><div><div class="nm">Ставка</div><div class="pr">'+v+' ⭐</div></div>';
+  extra=0;closeGiftModal();updateChance();
+}
+function pickGift(g){
+  if(window._giftKind==='bet'){
+    bet=g;
+    document.getElementById('betBox').innerHTML='<span class="pic">'+g.pic+'</span><div><div class="nm">'+g.name+'</div><div class="pr">'+g.price+' ⭐</div></div>';
+  } else {
+    target=g;
+    document.getElementById('targetBox').innerHTML='<span class="pic">'+g.pic+'</span><div><div class="nm">'+g.name+'</div><div class="pr">'+g.price+' ⭐</div></div>';
+    document.getElementById('wheelTxt').textContent=g.name;
+  }
+  extra=0;closeGiftModal();updateChance();
+}
+function openExtraModal(){
+  document.getElementById('extraModal').classList.add('active');
+  document.getElementById('extraInput').value='';
+  document.getElementById('extraPreview').style.display='none';
+}
+function closeExtraModal(){document.getElementById('extraModal').classList.remove('active');}
+function updateExtraPreview(){
+  const v=parseInt(document.getElementById('extraInput').value)||0;
+  const preview=document.getElementById('extraPreview');
+  if(v>0&&bet){preview.style.display='block';preview.textContent='Ставка: '+bet.price+' + '+v+' = '+(bet.price+v)+' ⭐';}
+  else preview.style.display='none';
+}
+function addExtra(){
+  const v=parseInt(document.getElementById('extraInput').value)||0;
+  if(v<0)return;
+  if(v>stars){toast('Мало звёзд!');return;}
+  extra=v;closeExtraModal();updateChance();
+}
+function openStarsModal(){document.getElementById('starsModal').classList.add('active');document.getElementById('starsInput').value='';}
+function closeStarsModal(){document.getElementById('starsModal').classList.remove('active');}
+function addStarsFromInput(){
+  const v=parseInt(document.getElementById('starsInput').value);
+  if(!v||v<1){toast('Введите число!');return;}
+  stars+=v;render();save();closeStarsModal();toast('+'+v+' ⭐');
+}
+function openWithdrawModal(){document.getElementById('withdrawModal').classList.add('active');document.getElementById('withdrawInput').value='';}
+function closeWithdrawModal(){document.getElementById('withdrawModal').classList.remove('active');}
+function doWithdraw(){
+  const v=parseInt(document.getElementById('withdrawInput').value);
+  if(!v||v<1){toast('Введите число!');return;}
+  if(v>stars){toast('Мало звёзд!');return;}
+  stars-=v;render();save();closeWithdrawModal();toast('Выведено '+v+' ⭐');
+}
+function activatePromo(){
+  const v=document.getElementById('promoInput').value.trim().toUpperCase();
+  if(!v){toast('Введите код!');return;}
+  if(v==='FLESHUP'){stars+=500;render();save();toast('Промокод активирован: +500 ⭐');document.getElementById('promoInput').value='';}
+  else toast('Неверный код');
+}
+function doUpgrade(){
+  if(spinning||!bet||!target)return;
+  const totalBet=bet.price*mult+extra;
+  const baseStake=bet.price+extra;
+  if(baseStake>=target.price||totalBet>=target.price){toast('Ставка не может быть выше цели!');tg.HapticFeedback.notificationOccurred('error');return;}
+  if(stars<totalBet){toast('Мало звёзд!');tg.HapticFeedback.notificationOccurred('error');return;}
+  const chance=calcChance();
+  const win=Math.random()*100<chance;
+  stars-=totalBet;stats.upgrades++;render();save();
+  spinning=true;
+  const aw=document.getElementById('arrowWrap');
+  const winDeg=chance*3.6;
+  let targetAngle;
+  if(win)targetAngle=winDeg*(0.15+Math.random()*0.7);
+  else targetAngle=winDeg+(360-winDeg)*(0.15+Math.random()*0.7);
+  targetAngle=((targetAngle%360)+360)%360;
+  const base=((arrowAngle%360)+360)%360;
+  const delta=((targetAngle-base)%360+360)%360;
+  arrowAngle+=delta+360*5;
+  aw.style.transform='rotate('+arrowAngle+'deg)';
+  let finished=false;
+  const finish=()=>{
+    if(finished)return;
+    finished=true;
+    aw.removeEventListener('transitionend',finish);
+    clearTimeout(safety);
+    spinning=false;
+    if(win){
+      stats.wins++;stats.earned+=target.price;
+      inventory.unshift({pic:target.pic,name:target.name,price:target.price});
+      if(inventory.length>20)inventory.length=20;
+      stars+=target.price;extra=0;render();save();
+      toast('🎉 Улучшение! +'+target.price+' ⭐');
+      tg.HapticFeedback.notificationOccurred('success');
+    } else {
+      stats.loses++;extra=0;render();save();
+      toast('💥 Не повезло');
+      tg.HapticFeedback.notificationOccurred('error');
+    }
+    updateChance();
+  };
+  const safety=setTimeout(finish,3200);
+  aw.addEventListener('transitionend',finish);
+  tg.HapticFeedback.impactOccurred('medium');
+}
+function toast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+setMult(2);
+render();
+initProfile();
+updateChance();
+</script>
+</body>
+</html>
