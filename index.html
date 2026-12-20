@@ -8,20 +8,20 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}
-body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0c0e1d;color:#fff;min-height:100vh;padding:78px 14px 92px;position:relative;}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#0c0e1d;color:#fff;min-height:100vh;padding:120px 14px 110px;position:relative;}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,#1b2150 0%,#0c0e1d 55%);z-index:-1;}
 
 /* ШАПКА */
-.hdr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:14px 14px;background:linear-gradient(180deg,#0c0e1d 60%,rgba(12,14,29,0));z-index:5;}
-.logo{font-weight:800;font-size:22px;letter-spacing:.5px;}
-.logo b{color:#f5c542;}
-.logo .arr{display:block;font-size:11px;color:#f59e0b;margin-top:-4px;}
-.hbal{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px;}
-.dot{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;}
-.spill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:8px 12px;font-weight:700;font-size:15px;cursor:pointer;}
+.hdr{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px 12px;background:linear-gradient(180deg,#0c0e1d 70%,rgba(12,14,29,0));z-index:5;}
+.logo{font-weight:900;font-size:20px;letter-spacing:.3px;color:#fff;display:flex;align-items:baseline;gap:0;}
+.logo .up{color:#f5c542;}
+.logo .arr{font-size:10px;color:#f59e0b;margin-left:2px;}
+.hbal{display:flex;align-items:center;gap:5px;font-weight:700;font-size:15px;margin-left:4px;}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;}
+.spill{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:7px 11px;font-weight:700;font-size:14px;cursor:pointer;}
 .spill .st{color:#fbbf24;}
-.spill .ch{color:#8b90a8;font-size:11px;}
-.topup{margin-left:auto;background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;border:none;border-radius:99px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer;}
+.spill .ch{color:#8b90a8;font-size:10px;}
+.topup{margin-left:auto;background:linear-gradient(135deg,#8b7cf6,#5b8def);color:#fff;border:none;border-radius:99px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;}
 .topup:active{transform:scale(.96);}
 
 /* КАРТОЧКИ */
@@ -36,12 +36,12 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 
 /* БАННЕР HOME */
 .banner{position:relative;overflow:hidden;border-radius:24px;padding:24px 20px;background:linear-gradient(135deg,#232a63,#3a1d5e);border:1px solid rgba(255,255,255,.08);margin-bottom:14px;}
-.banner .lights{position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#f5c542 0 10px,transparent 10px 22px,#4ade80 22px 32px,transparent 32px 44px,#5b8def 44px 54px,transparent 54px 66px,#ef4444 66px 76px,transparent 76px 88px);opacity:.8;border-radius:24px 24px 0 0;}
-.banner h2{font-size:30px;font-weight:900;line-height:1.05;text-shadow:0 2px 0 #1b2150;}
+.banner .lights{position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#f5c542 0 10px,transparent 10px 22px,#4ade80 22px 32px,transparent 32px 44px,#5b8def 44px 54px,transparent 54px 66px,#ef4444 66px 76px,transparent 76px 88px);opacity:.8;}
+.banner h2{font-size:28px;font-weight:900;line-height:1.05;text-shadow:0 2px 0 #1b2150;}
 .banner h2 span{color:#f5c542;}
 .banner p{color:#c9cef0;margin:8px 0 16px;font-size:14px;}
-.banner .big{position:absolute;right:14px;bottom:-6px;font-size:120px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));}
-.banner .btn{display:inline-block;width:auto;padding:14px 26px;border-radius:99px;}
+.banner .big{position:absolute;right:10px;bottom:-6px;font-size:110px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));}
+.banner .btn{display:inline-block;width:auto;padding:13px 24px;border-radius:99px;}
 
 /* СЕТКА ИГР */
 .sec{font-size:22px;font-weight:800;margin:18px 4px 12px;}
@@ -74,7 +74,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .admin .btn{font-size:12px;padding:10px;margin-top:8px;}
 
 /* НИЖНИЙ БАР */
-.bottom{position:fixed;bottom:10px;left:12px;right:12px;display:flex;gap:4px;background:#171a30;border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:6px;z-index:5;}
+.bottom{position:fixed;bottom:8px;left:10px;right:10px;display:flex;gap:4px;background:#171a30;border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:6px;z-index:5;}
 .tab{flex:1;text-align:center;padding:11px 0;border-radius:99px;font-weight:700;font-size:14px;color:#8b90a8;cursor:pointer;}
 .tab.on{background:#3a3f63;color:#fff;}
 
@@ -89,14 +89,14 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .mod .x{position:absolute;top:12px;right:14px;background:none;border:none;color:#8b90a8;font-size:22px;cursor:pointer;}
 .info{background:#22264a;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px;color:#8b90a8;}
 .info b{color:#fbbf24;}
-.toast{position:fixed;left:50%;top:80px;transform:translateX(-50%) scale(.8);background:#171a30;border:1px solid #f5c542;color:#fbbf24;padding:14px 22px;border-radius:16px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:30;}
+.toast{position:fixed;left:50%;top:100px;transform:translateX(-50%) scale(.8);background:#171a30;border:1px solid #f5c542;color:#fbbf24;padding:14px 22px;border-radius:16px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:30;}
 .toast.show{opacity:1;transform:translateX(-50%) scale(1);}
 </style>
 </head>
 <body>
 
 <div class="hdr">
-  <div class="logo">Flesh<b>UP</b><span class="arr">↗</span></div>
+  <div class="logo">Flesh<span class="up">UP</span><span class="arr">↗</span></div>
   <div class="hbal"><span class="dot"></span><span id="hdrCoins">0</span></div>
   <div class="spill" onclick="openStarsModal()"><span class="st">⭐</span><span id="hdrStars">0</span><span class="ch">▾</span></div>
   <button class="topup" onclick="openStarsModal()">Пополнить</button>
@@ -237,7 +237,6 @@ if(myId&&ADMIN_IDS.includes(myId))document.getElementById('adminBox').classList.
 function hideAll(){['home','games-menu','clicker'].forEach(id=>document.getElementById(id).classList.add('hidden'));}
 function show(id){hideAll();document.getElementById(id).classList.remove('hidden');}
 function showGames(){show('games-menu');}
-function goHome(){show('home');}
 function startClicker(){show('clicker');render();}
 function openStarsModal(){document.getElementById('starsModal').classList.add('active');document.getElementById('starsInput').value='';}
 function closeStarsModal(){document.getElementById('starsModal').classList.remove('active');}
