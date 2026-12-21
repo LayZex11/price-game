@@ -239,7 +239,8 @@ body::before{
   border-top:1px solid rgba(255,255,255,.08);
   padding-top:14px;
 }
-  .rank-row{
+
+.rank-row{
   display:flex;
   align-items:center;
   gap:10px;
@@ -288,8 +289,7 @@ body::before{
   background:linear-gradient(90deg,#8b7cf6,#5b8def);
   border-radius:99px;
 }
-
-.block{
+  .block{
   background:linear-gradient(160deg,#22264a,#151832);
   border:1px solid rgba(255,255,255,.08);
   border-radius:22px;
@@ -477,7 +477,8 @@ body::before{
 .stat-row .v{
   font-weight:700;
 }
-  .wheel-wrap{
+
+.wheel-wrap{
   position:relative;
   width:280px;
   height:280px;
@@ -929,7 +930,7 @@ body::before{
   box-shadow:0 0 16px #f5c542;
   border-color:#f5c542;
 }
-</style>
+  </style>
 </head>
 <body>
 
@@ -1383,19 +1384,19 @@ function doUpgrade(){
   const end=180+winDeg/2;
   let targetAngle;
   if(win){
-    targetAngle=start+winDeg*(0.25+Math.random()*0.5);
+    targetAngle=start+winDeg*(0.15+Math.random()*0.7);
   }else{
+    const safe=2+winDeg*0.04;
     const r=Math.random();
-    if(r<0.55){
-      const near=2+Math.random()*8;
+    if(r<0.6){
+      const near=safe+Math.random()*8;
       targetAngle=(Math.random()<0.5)?(end+near):(start-near);
-    }else if(r<0.8){
-      const over=1+Math.random()*3;
-      targetAngle=(Math.random()<0.5)?(end-over*3.6):(start+over*3.6);
     }else{
       let a=Math.random()*360;
-      const distFromTop=Math.min(Math.abs(a),Math.abs(a-360));
-      if(distFromTop<60)a=(a+120)%360;
+      const dEnd=Math.abs(((a-end+540)%360)-180);
+      const dStart=Math.abs(((a-start+540)%360)-180);
+      if(dEnd<safe)a=(end+safe+Math.random()*10)%360;
+      if(dStart<safe)a=(start-safe-Math.random()*10+360)%360;
       targetAngle=a;
     }
   }
