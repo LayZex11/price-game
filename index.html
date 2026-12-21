@@ -168,7 +168,8 @@ body::before{
   flex-shrink:0;
   border:3px solid rgba(255,255,255,.12);
 }
-  .prof-av img{
+
+.prof-av img{
   width:100%;
   height:100%;
   object-fit:cover;
@@ -238,8 +239,7 @@ body::before{
   border-top:1px solid rgba(255,255,255,.08);
   padding-top:14px;
 }
-
-.rank-row{
+  .rank-row{
   display:flex;
   align-items:center;
   gap:10px;
@@ -1383,12 +1383,15 @@ function doUpgrade(){
   const end=180+winDeg/2;
   let targetAngle;
   if(win){
-    targetAngle=start+winDeg*(0.3+Math.random()*0.4);
+    targetAngle=start+winDeg*(0.25+Math.random()*0.5);
   }else{
-    const near=5+Math.random()*20;
-    if(Math.random()<0.65){
-      if(Math.random()<0.5)targetAngle=end+near;
-      else targetAngle=start-near;
+    const r=Math.random();
+    if(r<0.55){
+      const near=2+Math.random()*8;
+      targetAngle=(Math.random()<0.5)?(end+near):(start-near);
+    }else if(r<0.8){
+      const over=1+Math.random()*3;
+      targetAngle=(Math.random()<0.5)?(end-over*3.6):(start+over*3.6);
     }else{
       let a=Math.random()*360;
       const distFromTop=Math.min(Math.abs(a),Math.abs(a-360));
