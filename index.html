@@ -75,9 +75,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .stat-row .k{color:#8b90a8}
 .stat-row .v{font-weight:700}
   .wheel-wrap{position:relative;width:260px;height:260px;margin:14px auto 12px}
-.wheel{width:100%;height:100%;border-radius:50%;position:relative;
-  background:conic-gradient(from calc(180deg - var(--winDeg,0deg)/2),#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);
-  border:4px solid #2a2f4d;box-shadow:0 0 40px rgba(91,141,239,.2),inset 0 0 30px rgba(0,0,0,.5)}
+.wheel{width:100%;height:100%;border-radius:50%;position:relative;background:conic-gradient(from calc(180deg - var(--winDeg,0deg)/2),#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);border:4px solid #2a2f4d;box-shadow:0 0 40px rgba(91,141,239,.2),inset 0 0 30px rgba(0,0,0,.5)}
 .wheel::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#2a2f4d 0 1deg,transparent 1deg 8deg);mask:radial-gradient(circle,transparent 88%,#000 88%);-webkit-mask:radial-gradient(circle,transparent 88%,#000 88%)}
 .wheel-inner{position:absolute;inset:28px;border-radius:50%;background:radial-gradient(circle,#1a1d35 0%,#0f1225 100%);border:2px solid #2a2f4d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
 .wheel-inner .plus{font-size:26px;color:#8b90a8;margin-bottom:4px}
@@ -138,24 +136,15 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 <div class="page active" id="pageGame">
   <div class="wheel-wrap">
     <div class="wheel" id="wheel">
-      <div class="wheel-inner">
-        <div class="plus">+</div>
-        <div class="txt" id="wheelTxt">Выберите цель</div>
-      </div>
+      <div class="wheel-inner"><div class="plus">+</div><div class="txt" id="wheelTxt">Выберите цель</div></div>
     </div>
     <div class="arrow-wrap" id="arrowWrap"><div class="arrow"></div></div>
   </div>
   <div class="chance">Шанс улучшения <b id="chanceVal">0</b> %</div>
   <div class="gifts-row">
-    <div class="gift-box" onclick="openGiftModal('bet')">
-      <div class="lbl">Ваш подарок</div>
-      <div class="body" id="betBox"><span class="pic">➕</span><span class="empty">Выбрать подарок</span></div>
-    </div>
+    <div class="gift-box" onclick="openGiftModal('bet')"><div class="lbl">Ваш подарок</div><div class="body" id="betBox"><span class="pic">➕</span><span class="empty">Выбрать подарок</span></div></div>
     <div class="arrow-between">→</div>
-    <div class="gift-box" onclick="openGiftModal('target')">
-      <div class="lbl">Хочу получить</div>
-      <div class="body" id="targetBox"><span class="pic">➕</span><span class="empty">Выбрать цель</span></div>
-    </div>
+    <div class="gift-box" onclick="openGiftModal('target')"><div class="lbl">Хочу получить</div><div class="body" id="targetBox"><span class="pic">➕</span><span class="empty">Выбрать цель</span></div></div>
   </div>
   <button class="btn" onclick="openExtraModal()">➕ Добавить сумму с баланса</button>
   <button class="btn upgrade" id="upgradeBtn" onclick="doUpgrade()">⬆ Улучшить<div class="sub" id="upgradeSub">выберите подарок</div></button>
@@ -440,9 +429,17 @@ function doUpgrade(){
   spinning=true;
   const aw=document.getElementById('arrowWrap');
   const winDeg=chance*3.6;
+  const start=180-winDeg/2;
+  const end=180+winDeg/2;
   let targetAngle;
-  if(win)targetAngle=winDeg*(0.15+Math.random()*0.7);
-  else targetAngle=winDeg+(360-winDeg)*(0.15+Math.random()*0.7);
+  if(win){
+    targetAngle=start+winDeg*(0.15+Math.random()*0.7);
+  } else {
+    const redLen=360-winDeg;
+    const offset=redLen*(0.15+Math.random()*0.7);
+    if(Math.random()<0.5)targetAngle=(end+offset)%360;
+    else targetAngle=(start-redLen+offset+360)%360;
+  }
   targetAngle=((targetAngle%360)+360)%360;
   const base=((arrowAngle%360)+360)%360;
   const delta=((targetAngle-base)%360+360)%360;
