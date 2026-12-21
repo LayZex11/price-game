@@ -75,7 +75,9 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 .stat-row .k{color:#8b90a8}
 .stat-row .v{font-weight:700}
   .wheel-wrap{position:relative;width:260px;height:260px;margin:14px auto 12px}
-.wheel{width:100%;height:100%;border-radius:50%;position:relative;background:conic-gradient(from 0deg,#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);border:4px solid #2a2f4d;box-shadow:0 0 40px rgba(91,141,239,.2),inset 0 0 30px rgba(0,0,0,.5)}
+.wheel{width:100%;height:100%;border-radius:50%;position:relative;
+  background:conic-gradient(from calc(180deg - var(--winDeg,0deg)/2),#16a34a 0deg var(--winDeg,0deg),#c0392b var(--winDeg,0deg) 360deg);
+  border:4px solid #2a2f4d;box-shadow:0 0 40px rgba(91,141,239,.2),inset 0 0 30px rgba(0,0,0,.5)}
 .wheel::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#2a2f4d 0 1deg,transparent 1deg 8deg);mask:radial-gradient(circle,transparent 88%,#000 88%);-webkit-mask:radial-gradient(circle,transparent 88%,#000 88%)}
 .wheel-inner{position:absolute;inset:28px;border-radius:50%;background:radial-gradient(circle,#1a1d35 0%,#0f1225 100%);border:2px solid #2a2f4d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
 .wheel-inner .plus{font-size:26px;color:#8b90a8;margin-bottom:4px}
@@ -161,68 +163,15 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 8
 
 <div class="page" id="pageProfile">
   <div class="prof-card">
-    <div class="prof-top">
-      <div class="prof-av" id="profAv">?</div>
-      <div>
-        <div class="prof-name" id="profName">Гость</div>
-        <div class="prof-sub" id="profSub">профиль</div>
-      </div>
-    </div>
-    <div class="prof-bal">
-      <div class="lbl">Баланс</div>
-      <div class="val"><span class="star">⭐</span><span id="profBalance">0</span></div>
-    </div>
-    <div class="prof-actions">
-      <button class="fill" onclick="openStarsModal()">Пополнить</button>
-      <button class="outline" onclick="openWithdrawModal()">Вывести</button>
-    </div>
-    <div class="prof-rank">
-      <div class="rank-row">
-        <div class="rank-ico"></div>
-        <div class="rank-txt">Новичок <span class="arrow">→</span> <span class="to">Iron</span></div>
-        <div class="rank-need">еще <b id="rankNeed">74 585</b> ⭐</div>
-      </div>
-      <div class="rank-bar"><div class="fill" id="rankFill"></div></div>
-    </div>
+    <div class="prof-top"><div class="prof-av" id="profAv">?</div><div><div class="prof-name" id="profName">Гость</div><div class="prof-sub" id="profSub">профиль</div></div></div>
+    <div class="prof-bal"><div class="lbl">Баланс</div><div class="val"><span class="star">⭐</span><span id="profBalance">0</span></div></div>
+    <div class="prof-actions"><button class="fill" onclick="openStarsModal()">Пополнить</button><button class="outline" onclick="openWithdrawModal()">Вывести</button></div>
+    <div class="prof-rank"><div class="rank-row"><div class="rank-ico"></div><div class="rank-txt">Новичок <span class="arrow">→</span> <span class="to">Iron</span></div><div class="rank-need">еще <b id="rankNeed">74 585</b> ⭐</div></div><div class="rank-bar"><div class="fill" id="rankFill"></div></div></div>
   </div>
-  <div class="block">
-    <div class="block-title"><span class="big">🎁</span><span class="txt">Промокод</span></div>
-    <div class="promo-row">
-      <input type="text" id="promoInput" placeholder="Ваш код">
-      <button onclick="activatePromo()">Активировать</button>
-    </div>
-  </div>
-  <div class="block">
-    <div class="friends-row">
-      <span class="ic">🤝</span>
-      <div class="info">
-        <div class="t">Друзья</div>
-        <div class="s" id="friendsInfo">0 друзей · заработано 0 ⭐</div>
-      </div>
-      <button onclick="toast('Приглашение скопировано!')">Пригласить</button>
-    </div>
-  </div>
-  <div class="block">
-    <div class="inv-head">
-      <span class="big" style="font-size:30px;">🎒</span>
-      <div>
-        <div class="t">Инвентарь</div>
-        <div class="s" id="invSummary">0 подарков · 0 ⭐</div>
-      </div>
-      <span class="more">Все ›</span>
-    </div>
-    <div class="inv-grid" id="invGrid"></div>
-  </div>
-  <div class="block">
-    <div class="block-title">
-      <span class="txt">Моя статистика</span>
-      <span class="more">за 30 дней</span>
-    </div>
-    <div class="stat-row"><span class="k">Всего апгрейдов</span><span class="v" id="statUpgrades">0</span></div>
-    <div class="stat-row"><span class="k">Выигрышей</span><span class="v" id="statWins">0</span></div>
-    <div class="stat-row"><span class="k">Проигрышей</span><span class="v" id="statLoses">0</span></div>
-    <div class="stat-row"><span class="k">Заработано звёзд</span><span class="v" id="statEarned">0 ⭐</span></div>
-  </div>
+  <div class="block"><div class="block-title"><span class="big">🎁</span><span class="txt">Промокод</span></div><div class="promo-row"><input type="text" id="promoInput" placeholder="Ваш код"><button onclick="activatePromo()">Активировать</button></div></div>
+  <div class="block"><div class="friends-row"><span class="ic">🤝</span><div class="info"><div class="t">Друзья</div><div class="s" id="friendsInfo">0 друзей · заработано 0 ⭐</div></div><button onclick="toast('Приглашение скопировано!')">Пригласить</button></div></div>
+  <div class="block"><div class="inv-head"><span class="big" style="font-size:30px;">🎒</span><div><div class="t">Инвентарь</div><div class="s" id="invSummary">0 подарков · 0 ⭐</div></div><span class="more">Все ›</span></div><div class="inv-grid" id="invGrid"></div></div>
+  <div class="block"><div class="block-title"><span class="txt">Моя статистика</span><span class="more">за 30 дней</span></div><div class="stat-row"><span class="k">Всего апгрейдов</span><span class="v" id="statUpgrades">0</span></div><div class="stat-row"><span class="k">Выигрышей</span><span class="v" id="statWins">0</span></div><div class="stat-row"><span class="k">Проигрышей</span><span class="v" id="statLoses">0</span></div><div class="stat-row"><span class="k">Заработано звёзд</span><span class="v" id="statEarned">0 ⭐</span></div></div>
 </div>
 
 <div class="bottom">
