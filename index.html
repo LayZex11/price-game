@@ -145,7 +145,8 @@ body::before{
   padding:18px;
   margin-bottom:14px;
 }
-  .prof-top{
+
+.prof-top{
   display:flex;
   align-items:center;
   gap:14px;
@@ -288,8 +289,7 @@ body::before{
   background:linear-gradient(90deg,#8b7cf6,#5b8def);
   border-radius:99px;
 }
-
-.block{
+  .block{
   background:linear-gradient(160deg,#22264a,#151832);
   border:1px solid rgba(255,255,255,.08);
   border-radius:22px;
@@ -1376,7 +1376,7 @@ function doUpgrade(){
   save();
   spinning=true;
   const aw=document.getElementById('arrowWrap');
-  const dur=fastMode?0.5:3;
+  const dur=fastMode?1:4;
   aw.style.transition='transform '+dur+'s cubic-bezier(.17,.67,.12,.99)';
   const winDeg=chance*3.6;
   const start=180-winDeg/2;
@@ -1393,6 +1393,8 @@ function doUpgrade(){
     }
   }
   targetAngle=((targetAngle%360)+360)%360;
+  const tease=(8+Math.random()*14)*(Math.random()<0.5?1:-1);
+  targetAngle=(targetAngle+tease+360)%360;
   const base=((arrowAngle%360)+360)%360;
   const delta=((targetAngle-base)%360+360)%360;
   arrowAngle+=delta+(fastMode?720:1800);
@@ -1426,7 +1428,7 @@ function doUpgrade(){
     }
     updateChance();
   };
-  const safety=setTimeout(finish,fastMode?900:3300);
+  const safety=setTimeout(finish,fastMode?1400:4300);
   aw.addEventListener('transitionend',finish);
   tg.HapticFeedback.impactOccurred('medium');
 }
