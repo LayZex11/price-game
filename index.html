@@ -394,12 +394,8 @@ function visualChance(){
 function realChance(){
   const v=visualChance();
   if(v<=0)return 0;
-  if(v<=30)return v*0.75;
-  return v-3-Math.random()*1;
-}
-
-function calcChance(){
-  return visualChance();
+  if(v>=40)return v-10;
+  return v-3;
 }
 
 function updateChance(){
@@ -595,21 +591,14 @@ function doUpgrade(){
   const end=180+winDeg/2;
   let targetAngle;
   if(win){
-    targetAngle=start+winDeg*(0.15+Math.random()*0.7);
+    const margin=winDeg*0.08;
+    targetAngle=start+margin+Math.random()*(winDeg-margin*2);
   }else{
-    const safe=2+winDeg*0.04;
-    const r=Math.random();
-    if(r<0.6){
-      const near=safe+Math.random()*8;
-      targetAngle=(Math.random()<0.5)?(end+near):(start-near);
-    }else{
-      let a=Math.random()*360;
-      const dEnd=Math.abs(((a-end+540)%360)-180);
-      const dStart=Math.abs(((a-start+540)%360)-180);
-      if(dEnd<safe)a=(end+safe+Math.random()*10)%360;
-      if(dStart<safe)a=(start-safe-Math.random()*10+360)%360;
-      targetAngle=a;
-    }
+    const darkSize=360-winDeg;
+    const margin=darkSize*0.08;
+    const darkStart=end;
+    targetAngle=darkStart+margin+Math.random()*(darkSize-margin*2);
+    if(targetAngle>=360)targetAngle-=360;
   }
   targetAngle=((targetAngle%360)+360)%360;
   const base=((arrowAngle%360)+360)%360;
